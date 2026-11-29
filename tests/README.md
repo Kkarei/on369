@@ -88,3 +88,8 @@ node_modules/
 test-results/
 playwright-report/
 ```
+
+## Browser extension tests
+`tests/extension.spec.js` builds the extension (`node extension/build.js`) into a temporary folder and loads it in Chromium with
+`--load-extension`. It runs with the rest of `npm test` and needs no extra setup. Details and what is *not* covered:
+see `extension/README.md` ("What is tested").

@@ -45,18 +45,30 @@ function phoneIconMetrics(){
   return { cellW, icon, cellH: icon + 50, avail: vw - 24 - safe };   // cellH leaves room for a two-line label under the icon
 }
 
+// ONE size preference, shown sensibly on every screen. The number you set (say 150%) is what you chose on the screen you were
+// using; other screens follow it, but more gently: a phone shows a 150% choice as about 128%, a tablet about 142%, and a 50%
+// choice as about 66% on a phone. (That is the preference raised to a power below 1: 0.6 on a phone, 0.85 on a tablet.)
+function effectiveIconScale(){
+  const s = state.iconScale || 1, vw = window.innerWidth;
+  return Math.pow(s, vw <= 640 ? 0.6 : vw <= 1024 ? 0.85 : 1);
+}
+
 function applyIconScale(){
   const cs = getComputedStyle(document.documentElement);
   const m = phoneIconMetrics();
   const baseW = m ? m.cellW : (parseFloat(cs.getPropertyValue("--cell-w-base")) || 104);
   const baseH = m ? m.cellH : (parseFloat(cs.getPropertyValue("--cell-h-base")) || 118);
   const baseIcon = m ? m.icon : (parseFloat(cs.getPropertyValue("--icon-size-base")) || 56);
-  let scale = state.iconScale || 1;
+  let scale = effectiveIconScale();
   // On a phone never let "Larger icons" grow cells past what lets 3 fit across (they would run off the screen).
   if(m) scale = Math.min(scale, m.avail / (3 * m.cellW));
   document.documentElement.style.setProperty("--cell-w", (baseW*scale)+"px");
   document.documentElement.style.setProperty("--cell-h", (baseH*scale)+"px");
   document.documentElement.style.setProperty("--icon-size", (baseIcon*scale)+"px");
+  // Icon names shrink and grow with the icons (a little less than the icons do), and are hidden when icons get tiny.
+  document.documentElement.style.setProperty("--label-scale", String(Math.min(1.25, Math.max(0.65, Math.pow(scale, 0.5)))));
+  document.documentElement.toggleAttribute("data-small-icons", scale < 0.6);     // names on one line, cut with …
+  document.documentElement.toggleAttribute("data-tiny-icons", scale < 0.3);
 }
 
 
@@ -80,7 +92,7 @@ function embeddedShelfLayout(parentId, base){
   const W = c && c.clientWidth ? c.clientWidth - 16 : 0;
   if(W < 60) return null;                                   // not laid out yet: use the normal size
   base = base || { w: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell-w")) || 104 };
-  const phone = window.innerWidth <= 640, scale = state.iconScale || 1;
+  const phone = window.innerWidth <= 640, scale = effectiveIconScale();
   const target = phone ? base.w : Math.round(base.w * 0.88);          // about 92px between icon centres on a desktop
   const maxCols = Math.max(1, Math.floor(W / target));
   const n = wdg.autoFlow ? childrenOf(parentId).length : 0;
@@ -90,7 +102,7 @@ function embeddedShelfLayout(parentId, base){
     cols = Math.min(maxCols, Math.ceil(n / rows));                    // equal rows
     w = Math.min(Math.floor(W / cols), Math.round(target * 1.3));     // open the spacing up a little, but keep icons comfortably close
   }
-  const icon = Math.max(40, Math.min(Math.round(w * 0.56), phone ? 76 : Math.round(60 * scale)));
+  const icon = Math.max(Math.round(40 * Math.min(1, scale)), Math.min(Math.round(w * 0.56), phone ? 76 : Math.round(60 * scale)));
   return { cols, w, h: icon + 52, icon, W };       // h = icon + room for a two-line label
 }
 function embeddedShelfCell(parentId, base){

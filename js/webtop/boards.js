@@ -106,6 +106,15 @@ const BOARD_PRESETS = [
     ["todo",0,0,2,3,{ title:"Priorities" }], ["calendar",2,0,2,3,{}], ["clock",4,0,2,1,{ label:"Local" }], ["clock",4,1,2,1,{ tz:"Europe/London", label:"London" }], ["note",4,2,2,1,{ title:"Deals" }],
     APPS_SHELF("Business tools")
   ], apps:["canva","notion","trello","slack","zoom","gamma","google-sheets","google-calendar"] },
+  { id:"trader", emoji:"\u{1F4C8}", name:"Trader", desc:"Live prices, charts, market news, session clocks and trading tools", cols:8, tiles:[
+    ["tvchart",0,0,8,1,{ mode:"tape" }],
+    ["tvchart",0,1,2,4,{ mode:"quotes" }], ["tvchart",2,1,3,2,{ mode:"chart", symbol:"OANDA:XAUUSD" }], ["tvchart",2,3,3,2,{ mode:"chart", symbol:"FX:EURUSD" }],
+    ["headlines",5,1,3,2,{ title:"Market news", feed:"mix:markets", custom:"", count:6 }], ["markets",5,3,3,2,{ title:"Crypto & currencies", group:"overview", count:6 }],
+    ["clock",0,5,2,1,{ tz:"America/New_York", label:"New York" }], ["clock",2,5,2,1,{ tz:"Europe/London", label:"London" }],
+    ["clock",4,5,2,1,{ tz:"Asia/Tokyo", label:"Tokyo" }], ["clock",6,5,2,1,{ tz:"Australia/Sydney", label:"Sydney" }],
+    ["todo",0,6,2,2,{ title:"Trading plan" }], ["note",2,6,2,2,{ title:"Trade journal" }],
+    ["shelf",4,6,4,2,{ title:"Trading tools", appsShelf:true }]
+  ], apps:["tradingview","bloomberg","yahoo-finance","cnbc","marketwatch","investing","finviz","coingecko","forexfactory","tradingeconomics","xe","seekingalpha"] },
   { id:"gaming", emoji:"\u{1F3AE}", name:"Gaming", desc:"A clock, a backlog and the games you play", cols:6, tiles:[
     ["clock",0,0,2,3,{ style:"classic", label:"Local" }], ["note",2,0,2,3,{ title:"Game night" }], ["todo",4,0,2,3,{ title:"Backlog" }],
     APPS_SHELF("Games")
@@ -446,10 +455,34 @@ function renderHabitsTile(w, tile, box){
   box.append(bx("div", "t-title", p.title || "Habits"), list, input); draw();
 }
 
+// Several sources can be blended into one list ("mix:" entries): newest first, each headline tagged with its source.
+const HEADLINE_MIXES = {
+  "mix:markets":  { label:"\u2605 Market summary (Bloomberg, CNBC, MarketWatch, WSJ, Investing.com)", feeds:[
+    ["https://feeds.bloomberg.com/markets/news.rss", "Bloomberg"], ["https://www.cnbc.com/id/10000664/device/rss/rss.html", "CNBC"],
+    ["https://feeds.content.dowjones.io/public/rss/mw_marketpulse", "MarketWatch"], ["https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "WSJ"],
+    ["https://www.investing.com/rss/news_25.rss", "Investing.com"] ] },
+  "mix:forexcom": { label:"\u2605 Forex & commodities (FXStreet, Investing.com, OilPrice)", feeds:[
+    ["https://www.fxstreet.com/rss/news", "FXStreet"], ["https://www.investing.com/rss/news_1.rss", "Investing FX"],
+    ["https://www.investing.com/rss/news_11.rss", "Investing Commodities"], ["https://oilprice.com/rss/main", "OilPrice"] ] },
+  "mix:crypto":   { label:"\u2605 Crypto (CoinDesk, Cointelegraph, Investing.com)", feeds:[
+    ["https://www.coindesk.com/arc/outboundfeeds/rss/", "CoinDesk"], ["https://cointelegraph.com/rss", "Cointelegraph"], ["https://www.investing.com/rss/news_301.rss", "Investing Crypto"] ] }
+};
+// Feed addresses below are from public lists and could not be checked from here: if one stops working the tile says so,
+// and "your own feed address" always works.
 const HEADLINE_FEEDS = [
   ["https://hnrss.org/frontpage", "Hacker News"], ["https://feeds.bbci.co.uk/news/rss.xml", "BBC News"],
   ["https://feeds.npr.org/1001/rss.xml", "NPR News"], ["https://www.nasa.gov/feed/", "NASA"], ["https://www.theverge.com/rss/index.xml", "The Verge"]
-];
+].concat(Object.entries(HEADLINE_MIXES).map(([id, m])=> [id, m.label]), [
+  ["https://feeds.bloomberg.com/markets/news.rss", "Markets: Bloomberg Markets"], ["https://feeds.bloomberg.com/business/news.rss", "Markets: Bloomberg Business"],
+  ["https://www.cnbc.com/id/10000664/device/rss/rss.html", "Markets: CNBC Finance"], ["https://www.cnbc.com/id/15839069/device/rss/rss.html", "Markets: CNBC Investing"],
+  ["https://www.cnbc.com/id/20910258/device/rss/rss.html", "Markets: CNBC Economy"], ["https://feeds.content.dowjones.io/public/rss/mw_topstories", "Markets: MarketWatch Top stories"],
+  ["https://feeds.content.dowjones.io/public/rss/mw_marketpulse", "Markets: MarketWatch MarketPulse"], ["https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "Markets: Wall Street Journal Markets"],
+  ["https://finance.yahoo.com/news/rssindex", "Markets: Yahoo Finance"], ["https://www.ft.com/markets?format=rss", "Markets: Financial Times Markets"],
+  ["https://seekingalpha.com/market_currents.xml", "Markets: Seeking Alpha"], ["https://www.investing.com/rss/news_25.rss", "Markets: Investing.com Stocks"],
+  ["https://www.investing.com/rss/news_1.rss", "Forex: Investing.com Forex"], ["https://www.fxstreet.com/rss/news", "Forex: FXStreet"],
+  ["https://www.investing.com/rss/news_11.rss", "Commodities: Investing.com Commodities"], ["https://oilprice.com/rss/main", "Commodities: OilPrice (oil & energy)"],
+  ["https://www.coindesk.com/arc/outboundfeeds/rss/", "Crypto: CoinDesk"], ["https://cointelegraph.com/rss", "Crypto: Cointelegraph"]
+]);
 const headlineCache = new Map();    // feed address -> { t, items }, so redraws don't refetch
 function parseFeedXml(text){
   const doc = new DOMParser().parseFromString(text, "text/xml");
@@ -459,11 +492,26 @@ function parseFeedXml(text){
     const title = (n.querySelector("title") || {}).textContent, linkEl = n.querySelector("link");
     const link = linkEl ? (linkEl.getAttribute("href") || linkEl.textContent) : "";
     const href = safeHttp((link || "").trim());
-    if(title && href) out.push({ title: title.trim().replace(/\s+/g, " ").slice(0, 200), link: href });
+    const when = n.querySelector("pubDate, updated, published") || n.getElementsByTagName("dc:date")[0], t = when ? Date.parse(when.textContent) : NaN;
+    if(title && href) out.push({ title: title.trim().replace(/\s+/g, " ").slice(0, 200), link: href, t: isFinite(t) ? t : 0 });
   });
   return out;
 }
+async function loadHeadlineMix(id){
+  const hit = headlineCache.get(id);
+  if(hit && Date.now() - hit.t < 10 * 60 * 1000) return hit.items;
+  const parts = await Promise.allSettled(HEADLINE_MIXES[id].feeds.map(([u, name])=> loadHeadlines(u).then(list=> list.slice(0, 8).map(i=> Object.assign({}, i, { src:name })))));
+  const lists = parts.filter(r=> r.status === "fulfilled").map(r=> r.value);
+  let items = [].concat(...lists);
+  if(items.length && items.every(i=> i.t)) items.sort((a, b)=> b.t - a.t);            // newest first when every source gives times
+  else{ items = []; for(let k = 0; k < 8; k++) lists.forEach(l=>{ if(l[k]) items.push(l[k]); }); }   // otherwise take turns between sources
+  const seen = new Set(); items = items.filter(i=>{ const k = i.title.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; });
+  if(!items.length) throw new Error("Couldn't load these news sources.");
+  headlineCache.set(id, { t: Date.now(), items });
+  return items;
+}
 async function loadHeadlines(feed){
+  if(HEADLINE_MIXES[feed]) return loadHeadlineMix(feed);
   const hit = headlineCache.get(feed);
   if(hit && Date.now() - hit.t < 20 * 60 * 1000) return hit.items;
   let items = [];
@@ -471,21 +519,23 @@ async function loadHeadlines(feed){
   if(!items.length){                                                                                                  // most feeds don't: use a public feed-to-JSON service
     const r = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed));
     const j = await r.json();
-    if(j && j.status === "ok" && Array.isArray(j.items)) items = j.items.map(i=> ({ title: String(i.title || "").slice(0, 200), link: safeHttp(i.link) })).filter(i=> i.title && i.link);
+    if(j && j.status === "ok" && Array.isArray(j.items)) items = j.items.map(i=> ({ title: String(i.title || "").slice(0, 200), link: safeHttp(i.link), t: Date.parse(String(i.pubDate || "").replace(" ", "T") + "Z") || 0 })).filter(i=> i.title && i.link);
   }
   if(!items.length) throw new Error("Couldn't load this feed.");
   headlineCache.set(feed, { t: Date.now(), items });
   return items;
 }
 function renderHeadlinesTile(w, tile, box){
-  const p = tile.p, feed = safeHttp(p.custom) || safeHttp(p.feed) || HEADLINE_FEEDS[0][0];
+  const p = tile.p, feed = safeHttp(p.custom) || (HEADLINE_MIXES[p.feed] ? p.feed : safeHttp(p.feed)) || HEADLINE_FEEDS[0][0];
   box.classList.add("t-headlines");
   const list = bx("div", "t-hl-list", "Loading\u2026"); box.append(bx("div", "t-title", p.title || "Headlines"), list);
   loadHeadlines(feed).then(items=>{
     if(!box.isConnected) return;
     list.innerHTML = "";
     items.slice(0, Math.max(1, p.count || 6)).forEach(it=>{
-      const a = bx("a", "t-hl", it.title); a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer"; list.appendChild(a);
+      const a = bx("a", "t-hl"); a.href = it.link;
+      if(it.src){ a.appendChild(bx("b", "t-hl-src", it.src)); a.appendChild(document.createTextNode(" ")); }
+      a.appendChild(document.createTextNode(it.title)); a.target = "_blank"; a.rel = "noopener noreferrer"; list.appendChild(a);
     });
   }).catch(err=>{ if(box.isConnected) list.textContent = err.message || "Couldn't load headlines."; });
 }
@@ -696,6 +746,8 @@ function openTileSettings(w, tile, x, y, opts){
     }
     pop.appendChild(popField(f.l, ctl));
   });
+  if(tile.type === "markets") pop.appendChild(bx("div", "cloud-note", "Prices come straight from CoinGecko (crypto) and Frankfurter (currencies). They can be delayed and are not financial advice."));
+  if(tile.type === "tvchart") pop.appendChild(bx("div", "cloud-note", "This tile loads TradingView\u2019s free embed, so TradingView can see that you opened it. Prices can be delayed and are not financial advice."));
   if(tile.type === "note") pop.appendChild(bx("div", "cloud-note", "Notes are stored unencrypted. Please don't keep passwords here."));
   if(tile.type === "headlines") pop.appendChild(bx("div", "cloud-note", "Headlines come straight from the feed when it allows that; otherwise through the public service rss2json.com, which then sees the feed address."));
   if(tile.type === "shelf") pop.appendChild(bx("div", "cloud-note", "Drag icons onto this shelf to put them in it. Removing the tile puts its icons back on the webtop."));

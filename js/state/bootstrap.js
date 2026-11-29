@@ -7,6 +7,8 @@ function applySeedInto(targetState){
   targetState.wallpaper = seed.wallpaper;
   targetState.searchEngine = seed.searchEngine;
   targetState.iconScale = seed.iconScale;
+  targetState.fontFamily = seed.fontFamily;
+  targetState.fontScale = seed.fontScale;
   targetState.builtinAppsSeeded = seed.builtinAppsSeeded;
   targetState.defaultThemeMigrated = seed.defaultThemeMigrated;
   targetState.verdantDefaultMigrated = seed.verdantDefaultMigrated;
@@ -189,6 +191,8 @@ async function loadAndInit(){
     if("wallpaper" in prefsMap) state.wallpaper = prefsMap.wallpaper;
     if("searchEngine" in prefsMap) state.searchEngine = prefsMap.searchEngine;
     if("iconScale" in prefsMap && typeof prefsMap.iconScale === "number") state.iconScale = prefsMap.iconScale;
+    state.fontFamily = typeof prefsMap.fontFamily === "string" ? prefsMap.fontFamily : "default";
+    state.fontScale = typeof prefsMap.fontScale === "number" ? prefsMap.fontScale : 1;
     state.builtinAppsSeeded = !!prefsMap.builtinAppsSeeded;
     state.notesAppSeeded = !!prefsMap.notesAppSeeded;
     state.cloudAppSeeded = !!prefsMap.cloudAppSeeded;

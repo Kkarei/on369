@@ -9,6 +9,8 @@ function prefEntries(){
     { key:"wallpaper", value: state.wallpaper },
     { key:"searchEngine", value: state.searchEngine },
     { key:"iconScale", value: state.iconScale },
+    { key:"fontFamily", value: state.fontFamily },
+    { key:"fontScale", value: state.fontScale },
     { key:"builtinAppsSeeded", value: state.builtinAppsSeeded },
     { key:"notesAppSeeded", value: state.notesAppSeeded },
     { key:"cloudAppSeeded", value: state.cloudAppSeeded },

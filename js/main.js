@@ -48,6 +48,8 @@ initStateUndo();
 initUiPopups();
 initUiUserNote();
 initServicesClipboardUrl();
+initServicesExtensionPromo();
+initUiFonts();
 initStatePersistence();
 initWebtopWebtops();
 initUiModals();

@@ -66,6 +66,7 @@ const WALLPAPER_FIT_CSS = {
 
 
 function applyAppearance(){
+  if(typeof applyFont === "function") applyFont();
   const prevBg = { img: webtop.style.backgroundImage, size: webtop.style.backgroundSize, pos: webtop.style.backgroundPosition, rep: webtop.style.backgroundRepeat };
   document.documentElement.setAttribute("data-theme", state.theme);
   // Keep the browser/status-bar colour in step with the chosen theme.
@@ -198,6 +199,8 @@ function resetSettingsToDefaults(){
   state.timeFormat = defaults.timeFormat;
   state.dateFormat = defaults.dateFormat;
   state.timeZone = defaults.timeZone;
+  state.fontFamily = defaults.fontFamily;
+  state.fontScale = defaults.fontScale;
 
   applyAppearance();
   applyChromeVisibility();
@@ -218,7 +221,7 @@ const resetConfirmOverlay = document.getElementById("resetConfirmOverlay");
 function closeResetConfirm(){ resetConfirmOverlay.classList.remove("open"); }
 
 /* ============ ICON SIZE ============ */
-const ICON_SCALE_MIN = 0.7, ICON_SCALE_MAX = 1.6;
+const ICON_SCALE_MIN = 0.1, ICON_SCALE_MAX = 1.6;
 
 function setIconScale(newScale){
   state.iconScale = Math.round(Math.min(ICON_SCALE_MAX, Math.max(ICON_SCALE_MIN, newScale)) * 100) / 100;
@@ -231,6 +234,8 @@ function setIconScale(newScale){
 function updateIconSizeReadout(){
   const el = document.getElementById("iconSizeReadout");
   if(el) el.textContent = Math.round(state.iconScale * 100) + "%";
+  const rg = document.getElementById("iconSizeRange");
+  if(rg) rg.value = Math.round(state.iconScale * 100);
 }
 
 /* Runs once at startup (see main.js), in the original order. */
@@ -343,6 +348,9 @@ function initUiAppearance(){
 
   document.getElementById("iconSizeDown").addEventListener("click", ()=> setIconScale(state.iconScale - 0.1));
   document.getElementById("iconSizeUp").addEventListener("click", ()=> setIconScale(state.iconScale + 0.1));
+  document.getElementById("iconSizeRange").addEventListener("input", (e)=> setIconScale(Number(e.target.value) / 100));
+  // Puts icon size and font size back to the standard 100% (icons, fonts and your layout are not touched otherwise).
+  document.getElementById("resetScreenSize").addEventListener("click", ()=>{ state.fontScale = 1; applyFont(); setIconScale(1); });
 
   // Ctrl/Cmd + scroll-wheel zoom on the webtop, matching the resize
   // convention most webtop OSes already use for this exact gesture.

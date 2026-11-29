@@ -1,6 +1,6 @@
 // A folder opens on tap even when its icon sits outside the folder panel's area (the phone's follow-up "mousedown" must not
 // land on the dark backdrop and close it again), and the backdrop still closes the folder when tapped later.
-const { test, expect } = require("./fixtures");
+const { test, expect, finger } = require("./fixtures");
 
 const addFolderAt = (page, x, y) => page.evaluate(([x, y]) => {
   state.icons.length = 0;
@@ -23,8 +23,10 @@ for (const [name, x, y] of [["top row", 0, 0], ["bottom row", 0, 6]]) {
 test("a quick double tap leaves the folder open", async ({ openApp }) => {
   const page = await openApp("phone390");
   await addFolderAt(page, 0, 0);
-  const icon = page.locator("#gridLayer > .icon", { hasText: "Docs" });
-  await icon.tap(); await page.waitForTimeout(120); await page.touchscreen.tap(58, 171);
+  const b = await page.locator("#gridLayer > .icon", { hasText: "Docs" }).boundingBox();
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const f = await finger(page);
+  await f.start(x, y); await f.end(); await f.start(x, y); await f.end();   // two quick taps, like a real double tap
   await page.waitForTimeout(700);
   expect(await isOpen(page)).toBe(true);
 });

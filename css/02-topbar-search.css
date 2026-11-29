@@ -65,7 +65,7 @@
 
   #clock{
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs, 1));
     color: var(--text-secondary);
     background: var(--surface);
     border: 1px solid var(--border);
@@ -99,29 +99,29 @@
   .cal-nav{ display:flex; align-items:center; gap:6px; }
   .cal-nav-btn{ width:26px; height:26px; border-radius:8px; }
   .cal-nav-btn svg{ width:13px; height:13px; }
-  #calMonthLabel{ font-family: var(--font-display); font-size:13px; font-weight:700; min-width:108px; text-align:center; }
+  #calMonthLabel{ font-family: var(--font-display); font-size: calc(13px * var(--fs, 1)); font-weight:700; min-width:108px; text-align:center; }
   #calSettingsBtn{ width:26px; height:26px; border-radius:8px; }
   #calSettingsBtn svg{ width:14px; height:14px; }
   .cal-weekdays{
     display:grid; grid-template-columns: repeat(7, 1fr);
-    font-size:10.5px; font-weight:700; color:var(--text-tertiary);
+    font-size: calc(10.5px * var(--fs, 1)); font-weight:700; color:var(--text-tertiary);
     text-align:center; margin-bottom:4px;
   }
   .cal-grid{ display:grid; grid-template-columns: repeat(7, 1fr); gap:2px; }
   .cal-day{
     aspect-ratio: 1; display:flex; align-items:center; justify-content:center;
-    font-size:12px; border-radius:8px; color: var(--text-primary);
+    font-size: calc(12px * var(--fs, 1)); border-radius:8px; color: var(--text-primary);
     cursor:default;
   }
   .cal-day.muted{ color: var(--text-tertiary); opacity:0.5; }
   .cal-day.today{ background: var(--accent); color:#fff; font-weight:700; }
   .cal-today-row{
     margin-top:12px; padding-top:12px; border-top:1px solid var(--border);
-    font-size:11.5px; color:var(--text-secondary); text-align:center;
+    font-size: calc(11.5px * var(--fs, 1)); color:var(--text-secondary); text-align:center;
   }
   .seg-row{ display:flex; gap:6px; margin-bottom:2px; }
   .seg-btn{
-    flex:1; font: inherit; font-size:11.5px; font-weight:600;
+    flex:1; font: inherit; font-size: calc(11.5px * var(--fs, 1)); font-weight:600;
     padding:7px 4px; border-radius:8px;
     background: var(--surface); border:1px solid var(--border);
     color: var(--text-secondary); cursor:pointer; text-align:center;
@@ -191,7 +191,7 @@
     background: transparent;
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: calc(11px * var(--fs, 1));
     font-weight: 700;
     padding: 7px 11px;
     border-radius: 7px;
@@ -213,7 +213,7 @@
     border: 1.5px solid transparent;
     display: flex; align-items: center; justify-content: center;
     font-family: var(--font-display);
-    font-size: 10px;
+    font-size: calc(10px * var(--fs, 1));
     font-weight: 800;
     color: #fff;
     background: #fff;
@@ -243,7 +243,7 @@
     background: transparent;
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: calc(14px * var(--fs, 1));
     outline: none;
     user-select: text;
     -webkit-user-select: text;
@@ -260,9 +260,9 @@
 
   @media (max-width: 640px){
     .search-shell{ max-width: 100%; height: 40px; gap: 6px; }
-    .mode-btn{ padding: 6px 8px; font-size: 10.5px; }
-    #searchInput{ font-size: 14px; }
-    .engine-btn{ width: 20px; height: 20px; font-size: 9px; }
+    .mode-btn{ padding: 6px 8px; font-size: calc(10.5px * var(--fs, 1)); }
+    #searchInput{ font-size: calc(14px * var(--fs, 1)); }
+    .engine-btn{ width: 20px; height: 20px; font-size: calc(9px * var(--fs, 1)); }
     #searchGo{ width: 28px; height: 28px; }
   }
 
@@ -277,7 +277,7 @@
 #clock{ white-space:nowrap; flex-shrink:0; }
 @media (max-width:640px){
   .topbar-right{ gap:6px; flex-shrink:0; }
-  #clock{ padding:6px 8px; font-size:12px; }
+  #clock{ padding:6px 8px; font-size: calc(12px * var(--fs, 1)); }
   #topbar .iconbtn{ width:34px; height:34px; }
   #topbar .webtop-tabs{ flex:1 1 0; min-width:0; max-width:none; margin:0 8px; }
   #topbar .brand{ flex-shrink:0; }
@@ -290,7 +290,7 @@
   #topbar{ padding-left:calc(10px + var(--safe-left)); padding-right:calc(10px + var(--safe-right)); }
   .topbar-right{ gap:4px; }
   #topbar .iconbtn{ width:32px; height:32px; }
-  #clock{ padding:6px 6px; font-size:11.5px; }
+  #clock{ padding:6px 6px; font-size: calc(11.5px * var(--fs, 1)); }
   #topbar .webtop-tabs{ margin:0 6px; }
   .brand-logo{ height:20px; }
 }

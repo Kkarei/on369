@@ -35,7 +35,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs, 1));
     font-weight: 600;
     color: var(--text-primary);
     min-width: 0;
@@ -51,7 +51,7 @@
     border-radius: 7px;
     display:flex; align-items:center; justify-content:center;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: calc(13px * var(--fs, 1));
     line-height: 1;
     cursor: pointer;
   }
@@ -114,12 +114,12 @@
   .taskbar-pill .tb-icon{ width:15px; height:15px; flex-shrink:0; display:flex; }
   .taskbar-pill .tb-icon svg{ width:15px; height:15px; }
   .taskbar-pill .tb-label{
-    font-size: 12px; font-weight: 600; color: var(--text-primary);
+    font-size: calc(12px * var(--fs, 1)); font-weight: 600; color: var(--text-primary);
     overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
   }
   .taskbar-pill .tb-close{
     color: var(--text-tertiary);
-    font-size: 11px;
+    font-size: calc(11px * var(--fs, 1));
     width: 16px; height:16px;
     border-radius: 5px;
     display:flex; align-items:center; justify-content:center;
@@ -147,9 +147,9 @@
     flex-shrink: 0;
   }
   .app-pick-icon svg{ width: 20px; height: 20px; }
-  .app-pick-row span{ font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .app-pick-row span{ font-size: calc(13px * var(--fs, 1)); font-weight: 600; color: var(--text-primary); }
   .import-summary{
-    font-size: 13px;
+    font-size: calc(13px * var(--fs, 1));
     color: var(--text-secondary);
     line-height: 1.5;
     margin-bottom: 14px;
@@ -180,8 +180,8 @@
   .move-row:hover{ background: var(--surface-hover); }
   .move-row .ctx-icon{ width: 18px; height: 18px; color: var(--text-tertiary); }
   .move-row .ctx-icon svg{ width: 18px; height: 18px; }
-  .move-row span{ font-size: 13px; font-weight: 600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .move-empty{ font-size: 12.5px; color: var(--text-tertiary); text-align:center; padding: 20px 8px; }
+  .move-row span{ font-size: calc(13px * var(--fs, 1)); font-weight: 600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .move-empty{ font-size: calc(12.5px * var(--fs, 1)); color: var(--text-tertiary); text-align:center; padding: 20px 8px; }
 
   @media (max-width: 640px){
     .oswindow{ border-radius: 12px; }
