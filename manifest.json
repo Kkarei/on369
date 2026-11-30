@@ -1,33 +1,44 @@
 {
+  "manifest_version": 3,
   "name": "on369",
   "short_name": "on369",
-  "description": "Your Personal Web Desktop",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#0f1a14",
-  "theme_color": "#0f1a14",
-  "icons": [
-    {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+  "version": "1.0.0",
+  "description": "Add the page you are on to your on369 home screen, and open on369, from the toolbar or the right-click menu.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "on369",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
     }
+  },
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "storage"
   ],
-  "share_target": {
-    "action": "./",
-    "method": "GET",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
+  "background": {
+    "service_worker": "background.js"
+  },
+  "optional_permissions": [
+    "tabs"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://on369.top/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
     }
-  }
+  ]
 }
