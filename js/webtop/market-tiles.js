@@ -170,14 +170,14 @@ function tvSync(){
     if(ok){
       const r = slot.getBoundingClientRect();
       if(r.width > 4 && r.height > 4){
-        rec.goneAt = 0; rec.host.style.display = "block";
+        rec.goneAt = 0; rec.host.style.visibility = "visible";
         if(!rec.radius){ const t = slot.closest(".tile"); rec.radius = t ? getComputedStyle(t).borderRadius : "0px"; }
         Object.assign(rec.host.style, { left: (r.left - lr.left) + "px", top: (r.top - lr.top) + "px", width: r.width + "px", height: r.height + "px", borderRadius: rec.radius });
         return;
       }
     }
     if(!rec.goneAt) rec.goneAt = now;                         // a redraw swaps the slot within a moment: stay put for a bit
-    else if(now - rec.goneAt > 250) rec.host.style.display = "none";                 // its tile isn't on screen (other webtop, closed board...)
+    else if(now - rec.goneAt > 250) rec.host.style.visibility = "hidden";                 // its tile isn't on screen (other webtop, closed board...)
     if(rec.goneAt && now - rec.goneAt > 60000){ rec.host.remove(); tvHosts.delete(id); }     // gone for a minute: free it
   });
   if(!tvHosts.size){ cancelAnimationFrame(tvLoop); tvLoop = 0; }
