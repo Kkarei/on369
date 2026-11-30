@@ -27,7 +27,7 @@ const marketCache = new Map();          // key -> { t, rows }: redraws and sever
 const tvLocalDefaults = tileDefaults;
 tileDefaults = function(type){
   if(type === "markets") return { title:"Markets", group:"overview", count:6 };
-  if(type === "tvchart") return { mode:"quotes", symbol:"OANDA:XAUUSD", custom:"" };
+  if(type === "tvchart") return { mode:"quotes", symbol:"OANDA:XAUUSD", custom:"", theme:"auto" };
   return tvLocalDefaults(type);
 };
 
@@ -130,7 +130,9 @@ function tvIsDark(){
   const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
 }
 function tvConfig(p){
-  const base = { colorTheme: tvIsDark() ? "dark" : "light", isTransparent: true, locale: "en", width: "100%", height: "100%" };
+  // "auto" follows on369 and lets the board show through; "dark" / "light" are fixed and paint their own background
+  const dark = p.theme === "dark" ? true : p.theme === "light" ? false : tvIsDark();
+  const base = { colorTheme: dark ? "dark" : "light", isTransparent: p.theme !== "dark" && p.theme !== "light", locale: "en", width: "100%", height: "100%" };
   if(p.mode === "tape") return { script:"ticker-tape", cfg: Object.assign(base, { showSymbolLogo:true, displayMode:"adaptive", height:undefined,
     symbols: [].concat(...TV_QUOTE_GROUPS.slice(0, 4).map(g=> g.symbols.slice(0, 3))).map(([proName, title])=> ({ proName, title })) }) };
   if(p.mode === "chart") return { script:"mini-symbol-overview", cfg: Object.assign(base, { symbol: safeTvSymbol(p.custom) || safeTvSymbol(p.symbol) || "OANDA:XAUUSD", dateRange:"1M", autosize:true, largeChartUrl:"", chartOnly:false }) };
@@ -138,24 +140,72 @@ function tvConfig(p){
 }
 function safeTvSymbol(s){ s = String(s || "").trim().toUpperCase(); return /^[A-Z0-9_.!-]{1,20}(:[A-Z0-9_.!&-]{1,24})?$/.test(s) ? s : ""; }
 
+/* The board is rebuilt from scratch on almost any change (opening a menu, changing a setting...), and a rebuilt embed has to load
+   again, which shows as a blank flicker. So each TradingView embed lives in its own layer OUTSIDE the board and is simply laid
+   over an empty "slot" in the tile. A redraw replaces the slot, the embed is kept, and it is moved back over the new slot.
+   It is replaced only when its own settings (or the colours) change. While a board is being edited the embed is drawn
+   inside the tile instead, so the editing handles stay clickable. */
+const tvHosts = new Map();            // tile id -> { key, host, slot, radius, goneAt }
+let tvLayer = null, tvLoop = 0;
+function tvLayerEl(){
+  if(!tvLayer){ tvLayer = document.createElement("div"); tvLayer.id = "tvLayer"; document.body.appendChild(tvLayer); }
+  return tvLayer;
+}
+function tvMakeHost(script, cfg){
+  const host = bx("div", "tradingview-widget-container"), inner = bx("div", "tradingview-widget-container__widget");
+  inner.style.cssText = "width:100%;height:100%";
+  const s = document.createElement("script");
+  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-" + script + ".js"; s.async = true;
+  s.textContent = JSON.stringify(cfg);                      // TradingView reads its settings from the script's own text
+  host.append(inner, s); return host;
+}
+function tvSync(){
+  const wt = document.getElementById("webtop"), layer = tvLayerEl();
+  if(!wt){ return; }
+  const lr = wt.getBoundingClientRect();
+  Object.assign(layer.style, { left: lr.left + "px", top: lr.top + "px", width: lr.width + "px", height: lr.height + "px" });   // clip to the webtop area
+  const now = Date.now();
+  tvHosts.forEach((rec, id)=>{
+    const slot = rec.slot, ok = slot && slot.isConnected;
+    if(ok){
+      const r = slot.getBoundingClientRect();
+      if(r.width > 4 && r.height > 4){
+        rec.goneAt = 0; rec.host.style.display = "block";
+        if(!rec.radius){ const t = slot.closest(".tile"); rec.radius = t ? getComputedStyle(t).borderRadius : "0px"; }
+        Object.assign(rec.host.style, { left: (r.left - lr.left) + "px", top: (r.top - lr.top) + "px", width: r.width + "px", height: r.height + "px", borderRadius: rec.radius });
+        return;
+      }
+    }
+    if(!rec.goneAt) rec.goneAt = now;                         // a redraw swaps the slot within a moment: stay put for a bit
+    else if(now - rec.goneAt > 250) rec.host.style.display = "none";                 // its tile isn't on screen (other webtop, closed board...)
+    if(rec.goneAt && now - rec.goneAt > 60000){ rec.host.remove(); tvHosts.delete(id); }     // gone for a minute: free it
+  });
+  if(!tvHosts.size){ cancelAnimationFrame(tvLoop); tvLoop = 0; }
+}
+function tvKeepSynced(){ if(tvLoop || !tvHosts.size) return; const tick = ()=>{ tvSync(); tvLoop = tvHosts.size ? requestAnimationFrame(tick) : 0; }; tvLoop = requestAnimationFrame(tick); }
+
 function renderTvchartTile(w, tile, box){
   const p = tile.p; box.classList.add("t-tvchart");
   if(/^(chrome|moz|safari-web)-extension:$/.test(location.protocol)){
     box.appendChild(bx("div", "t-hint", "TradingView charts can't load inside the browser extension. Open on369 on the website to use them."));
     return;
   }
-  const { script, cfg } = tvConfig(p);
-  const host = bx("div", "tradingview-widget-container"), inner = bx("div", "tradingview-widget-container__widget");
-  host.style.cssText = "width:100%;height:100%;min-height:80px"; inner.style.cssText = "width:100%;height:100%";
-  const s = document.createElement("script");
-  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-" + script + ".js"; s.async = true;
-  s.textContent = JSON.stringify(cfg);                      // TradingView reads its settings from the script's own text
-  host.append(inner, s); box.appendChild(host);
+  const { script, cfg } = tvConfig(p), id = String(tile.id || w.id), key = script + JSON.stringify(cfg);
+  if(boardEditing.has(w.id)){                                   // editing: draw it inside the tile so the handles stay clickable
+    const host = tvMakeHost(script, cfg); host.style.cssText = "width:100%;height:100%;min-height:80px"; box.appendChild(host);
+    return;
+  }
+  const slot = bx("div", "tv-slot"); box.appendChild(slot);
+  let rec = tvHosts.get(id);
+  if(rec && rec.key !== key){ rec.host.remove(); tvHosts.delete(id); rec = null; }       // its own settings changed: a new embed
+  if(!rec){ rec = { key, host: tvMakeHost(script, cfg), slot, radius:"", goneAt:0 }; rec.host.classList.add("tv-host"); tvLayerEl().appendChild(rec.host); tvHosts.set(id, rec); }
+  rec.slot = slot; rec.goneAt = 0;
+  tvSync(); tvKeepSynced();
 }
 
 TILE_RENDER.markets = renderMarketsTile;
 TILE_RENDER.tvchart = renderTvchartTile;
 TILE_FIELDS.markets = [{ k:"title", t:"text", l:"Title", max:30 }, { k:"group", t:"select", l:"Show", opts:()=> MARKET_GROUPS },
                        { k:"count", t:"select", l:"How many", opts:()=> [[3, "3"], [4, "4"], [6, "6"], [8, "8"]] }];
-TILE_FIELDS.tvchart = [{ k:"mode", t:"select", l:"Show", opts:()=> [["quotes", "Prices table (indices, commodities, forex, crypto, stocks)"], ["chart", "One chart"], ["tape", "Ticker strip"]] },
+TILE_FIELDS.tvchart = [{ k:"theme", t:"select", l:"Colours", opts:()=> [["auto", "Match on369"], ["dark", "Dark"], ["light", "Light"]] }, { k:"mode", t:"select", l:"Show", opts:()=> [["quotes", "Prices table (indices, commodities, forex, crypto, stocks)"], ["chart", "One chart"], ["tape", "Ticker strip"]] },
                        { k:"symbol", t:"select", l:"Chart of", opts:()=> TV_SYMBOLS }, { k:"custom", t:"text", l:"Or any TradingView symbol (e.g. NASDAQ:AMD)", max:30 }];

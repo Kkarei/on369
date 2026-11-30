@@ -40,6 +40,40 @@ function resolveLayout(tiles, cols, pinnedId){
   });
   return t;
 }
+// Resizing ONE tile (its bottom-right corner). Only the tiles in the way move, and only toward the side that grew:
+//   - tiles to its right that the wider tile now overlaps are pushed right (and anything they then bump into, further right);
+//   - tiles below (or diagonal) that the taller tile now overlaps are pushed down (and anything they bump into, further down).
+// Every other tile stays exactly where it is. If pushing right would run out of columns, the tile simply stops growing wider
+// at the widest size that fits. Making a tile smaller never moves anything.
+function resizeLayout(tiles, cols, id, newW, newH){
+  const base = tiles.map(x=> ({ ...x })), start = base.find(x=> x.id === id);
+  if(!start) return base;
+  const ow = start.w, oh = start.h;
+  newW = Math.max(1, Math.min(newW, cols - start.col)); newH = Math.max(1, newH);
+  const attempt = (w)=>{
+    const t = base.map(x=> ({ ...x })), me = t.find(x=> x.id === id);
+    me.w = w; me.h = newH;
+    const shove = (mover, dir, guard)=>{
+      if(guard > 400) return;
+      t.forEach(o=>{
+        if(o === me || o === mover || !tilesOverlap(o, mover)) return;
+        if(dir === "r") o.col = mover.col + mover.w; else o.row = mover.row + mover.h;
+        shove(o, dir, guard + 1);
+      });
+    };
+    // decide each neighbour's direction from where it STARTED, before anything moves
+    const hit = t.filter(o=> o !== me && tilesOverlap(o, me)).map(o=> [o, o.col >= start.col + ow && o.row < start.row + oh ? "r" : "d"]);
+    hit.forEach(([o, dir])=>{
+      if(!tilesOverlap(o, me)) return;                        // an earlier push may already have cleared it
+      if(dir === "r") o.col = me.col + me.w; else o.row = me.row + me.h;
+      shove(o, dir, 0);
+    });
+    if(t.some(x=> x.col + x.w > cols)) return null;             // pushed past the right edge: this width doesn't fit
+    return t.some((a, i)=> t.some((b, j)=> j > i && tilesOverlap(a, b))) ? resolveLayout(t, cols, id) : t;   // safety net only
+  };
+  for(let w = newW; w >= Math.min(ow, newW); w--){ const r = attempt(w); if(r) return r; }
+  return base;
+}
 function firstFreeSpot(tiles, cols, w, h){
   w = Math.min(w, cols);
   for(let row = 0; row < 300; row++) for(let col = 0; col <= cols - w; col++){
@@ -618,7 +652,7 @@ function addEditOverlay(w, tile, tEl, gridEl, st){
     const mv = (ev)=>{ tEl.style.width = Math.max(40, pw + ev.clientX - sx) + "px"; tEl.style.height = Math.max(40, ph + ev.clientY - sy) + "px"; };
     const up = (ev)=>{
       document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up);
-      const { ux, uy } = units(); tile.w = Math.max(1, Math.min(w0 + Math.round((ev.clientX - sx) / ux), w.cols - tile.col)); tile.h = Math.max(1, h0 + Math.round((ev.clientY - sy) / uy)); applyBoardLayout(w, tile.id);
+      const { ux, uy } = units(); const nw = Math.max(1, Math.min(w0 + Math.round((ev.clientX - sx) / ux), w.cols - tile.col)); const nh = Math.max(1, h0 + Math.round((ev.clientY - sy) / uy)); w.tiles = resizeLayout(w.tiles, w.cols, tile.id, nw, nh); save(); render();
     };
     document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
   });
