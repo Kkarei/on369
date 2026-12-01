@@ -13,3 +13,10 @@ button:disabled{ opacity:.55; cursor:default; }
 #msg{ min-height:1.4em; margin:10px 0 0; font-size:13px; }
 #msg.err{ color:#c0392b; }
 .page{ margin:0 0 4px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.85; }
+hr{ border:0; border-top:1px solid var(--line); margin:12px 0 10px; }
+#saveTabs{ width:100%; }
+#tabsBox label{ display:block; font-size:12px; opacity:.75; margin:8px 0 3px; }
+#gname{ width:100%; box-sizing:border-box; padding:7px 8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:inherit; font:inherit; }
+.tablist{ margin-top:8px; max-height:190px; overflow:auto; border:1px solid var(--line); border-radius:6px; padding:4px; }
+.tablist label{ display:flex; gap:8px; align-items:center; margin:0; padding:3px 4px; opacity:1; font-size:12.5px; }
+.tablist span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

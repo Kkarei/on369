@@ -71,6 +71,7 @@ function customGlyphHTML(item, ci){
 function glyphFor(item){
   const ci = item.metadata && item.metadata.customIcon;
   if(ci && ci.value && item.type !== "widget" && (ci.kind === "emoji" || ci.kind === "image")) return customGlyphHTML(item, ci);
+  if(typeof tabGroupOf === "function" && tabGroupOf(item)) return tabGroupGlyphHTML(item);
   if(item.type === "folder"){
     const count = childrenOf(item.id).length;
     const badge = count > 0 ? `<span class="count-badge">${count > 99 ? "99+" : count}</span>` : "";

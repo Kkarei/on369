@@ -49,6 +49,7 @@ initUiPopups();
 initUiUserNote();
 initServicesClipboardUrl();
 initServicesExtensionPromo();
+initServicesTabGroups();
 initUiFonts();
 initStatePersistence();
 initWebtopWebtops();

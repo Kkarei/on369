@@ -9,7 +9,7 @@ Manifest V3 manifest. There are **two modes**:
 | Where your icons live | On the website (https://on369.top) | Inside the extension (separate from the website) |
 | Toolbar button | "Add this page" and "Open on369" | "Add this page" form |
 | Right-click menu | "Add this page / link to on369" | Same |
-| Permissions | `activeTab`, `contextMenus` | `activeTab`, `contextMenus`, `storage`, optional site access |
+| Permissions | `activeTab`, `contextMenus`, `storage`, optional `tabs`, and a content script on the on369 website only | `activeTab`, `contextMenus`, `storage`, optional site access |
 | Package size | about 27 KB | about 1.7 MB (the whole app is inside) |
 | Works offline | Only the menu/popup; the site needs internet | Yes |
 
@@ -19,6 +19,7 @@ Manifest V3 manifest. There are **two modes**:
 ## What online mode does
 - **Toolbar button** -> popup with **Add this page** (opens on369 with its Add bookmark form filled in: you press Save there) and **Open on369**.
 - **Right-click menu**: "Add this page to on369" and "Add this link to on369" do the same for the page or the link.
+- **Tab groups:** the popup's **Save open tabs as a group...** lists this window's web tabs (all ticked), you name the group, and on369 opens its "New tab group" window with the sites filled in. Press Save there and the group becomes one icon (with a site count) on your webtop. Clicking that icon opens every site at once, in the current window. Without the extension, on369 shows the sites in a small window with an **Open all** button (browsers may block all but the first tab), and "New tab group..." in the webtop's right-click menu lets you type or paste the sites yourself.
 - Nothing is stored by the extension, and it never changes your new tab. It uses the website's own
   `https://on369.top/?url=...&title=...` feature (built into the site), so the bookmark is saved by the website, in the website's storage.
 - To use another address (for example a test copy), build with `ON369_SITE=https://your.address node extension/build.js`.
@@ -57,7 +58,16 @@ In bundled mode the browser may tell you an extension changed your new tab page 
 ## Firefox: things to verify before you submit (not checked here)
 The Firefox manifest uses `background.scripts`, `browser_specific_settings.gecko` (id, `strict_min_version` 128, `data_collection_permissions: none`) and lists the optional sites under `optional_permissions`. These follow Mozilla's documented shape as far as I know, but Firefox was not run. Run `npx web-ext lint -s extension/dist/firefox` and load it once, and adjust `strict_min_version` / the data-collection key if the linter objects.
 
-## Permissions: what each one is for (the table is for bundled mode; online mode uses only the first two rows)
+## Permissions: online mode
+| Permission | Why |
+|---|---|
+| `activeTab` | The popup reads the title and address of the page you are on, only after you click the button. |
+| `contextMenus` | The right-click entries "Add this page / link to on369". |
+| `storage` | Holds a tab group for a few seconds while on369 opens, then deletes it. Nothing else is kept. |
+| optional `tabs` | **Not granted at install.** Asked only when you press "Save open tabs as a group", because the browser won't tell an extension the titles and addresses of your other tabs without it. Its install-style wording is "Read your browsing history". It is used only to build that list, and you can remove it any time in the browser's extension settings. |
+| content script on the on369 website | Runs **only** on the on369 website (https://on369.top). It is how the page asks the extension to open a group, and how the extension hands a new group to the page. It listens only to messages from that page, and the extension opens tabs only when the message comes from that page. |
+
+## Permissions: what each one is for in bundled mode
 | Permission | Why |
 |---|---|
 | `activeTab` | The toolbar popup reads the title and address of the page you are on, only after you click the button. |
@@ -106,7 +116,7 @@ When you release the website with this change, bump the cache version in `sw.js`
 Safari uses the same web-extension code wrapped by Xcode (`xcrun safari-web-extension-converter extension/dist/chrome`). Nothing here blocks it: only standard `storage`, `tabs`, `contextMenus`, `activeTab` and `permissions` APIs are used through a `browser`/`chrome` shim, and nothing depends on the Chrome service worker beyond the menu. Things to recheck then: new-tab override behaviour, optional host permissions, and `navigator.locks` in the background.
 
 ## What is tested
-**Online mode** (`tests/extension-online.spec.js`, run against this repo's own site instead of https://on369.top): the package has only the two permissions and no new-tab override or bundled app; the default site address; the Firefox manifest shape; the new tab stays the browser's own; the popup's Open on369 and its Add-off on non-web pages; Add this page opens the Add bookmark form filled in and Save puts it on the home screen; the right-click path opens the form for a link and refuses non-web addresses.
+**Online mode** (`tests/extension-online.spec.js`, run against this repo's own site instead of https://on369.top): the package has only its listed permissions, one content script limited to the site, and no new-tab override or bundled app; the content script marks on369's page and nothing else; clicking a tab group opens every site; other senders can't open groups; Save open tabs lists the web tabs and fills on369's window; the default site address; the Firefox manifest shape; the new tab stays the browser's own; the popup's Open on369 and its Add-off on non-web pages; Add this page opens the Add bookmark form filled in and Save puts it on the home screen; the right-click path opens the form for a link and refuses non-web addresses.
 
 **Bundled mode** (`tests/extension.spec.js`; both specs run with `npm test` and build the extension themselves, then load it in Chromium with `--load-extension`):
 new tab shows on369 with no JavaScript errors; manifest permissions and the absence of PWA files / inline scripts; popup adds a bookmark that shows on an open tab and survives a reload; the popup refuses non-web addresses; links added through the right-click menu's code path are all kept; cloud sign-in message; Export backup; add bookmark and command palette; Link checker with and without site access; Headlines direct fetch. The "site access granted" tests use a test-only build with the optional sites pre-granted (`ON369_EXT_TEST_GRANT_HOSTS=1`), because a test browser cannot click a permission prompt.

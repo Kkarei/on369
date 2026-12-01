@@ -92,10 +92,15 @@ function buildOnline(browser){
   copyDir(path.join(EXT, "icons"), path.join(dir, "icons"));
   copyDir(path.join(EXT, "src", "online", "popup"), path.join(dir, "popup"));
   fs.copyFileSync(path.join(EXT, "src", "online", "background.js"), path.join(dir, "background.js"));
+  fs.copyFileSync(path.join(EXT, "src", "online", "content.js"), path.join(dir, "content.js"));
   fs.writeFileSync(path.join(dir, "shared.js"), fs.readFileSync(path.join(EXT, "src", "online", "shared.js"), "utf8").replace("__ON369_SITE__", site));
   const m = makeManifest(browser);
   delete m.chrome_url_overrides; delete m.optional_host_permissions; delete m.optional_permissions; delete m.host_permissions;
-  m.permissions = ["activeTab", "contextMenus"];
+  m.permissions = ["activeTab", "contextMenus", "storage"];                   // storage: only holds a group for a few seconds while on369 opens
+  m.optional_permissions = ["tabs"];                                          // asked only when you press "Save open tabs as a group"
+  if(process.env.ON369_EXT_TEST_GRANT_HOSTS){ m.permissions.push("tabs"); delete m.optional_permissions; }   // TEST BUILDS ONLY
+  // the content script runs ONLY on the on369 website (port numbers are not part of a match pattern)
+  const su = new URL(site); m.content_scripts = [{ matches: [su.protocol + "//" + su.hostname + "/*"], js: ["content.js"], run_at: "document_start" }];
   m.description = "Add the page you are on to your on369 home screen, and open on369, from the toolbar or the right-click menu.";
   m.action.default_title = "on369";
   if(browser === "firefox") m.background = { scripts: ["shared.js", "background.js"] };

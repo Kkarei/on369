@@ -160,6 +160,7 @@ function showCanvasContextMenu(x, y, parentId){
   }
   items.push({ label:"New folder", icon:"folder", action: ()=> openItemModal({mode:"create", type:"folder", parentId}) });
   items.push({ label:"New bookmark", icon:"bookmark", action: ()=> openItemModal({mode:"create", type:"bookmark", parentId}) });
+  items.push({ label:"New tab group\u2026", icon:"folder", action: ()=> openTabGroupEditor({ parentId }) });
   items.push({ label:"Utility apps", icon:"grid", action: ()=> openAppPicker(parentId) });
   items.push({ label:"Web app", icon:"globe", action: ()=> openWebAppPicker({ parentId }) });
   items.push("sep");
@@ -174,14 +175,15 @@ function showCanvasContextMenu(x, y, parentId){
 function showIconContextMenu(x, y, item, parentId){
   const opts = [
     undoMenuItem(), "sep",
-    { label: item.type==="folder" ? "Open folder" : "Open link", icon: item.type==="folder" ? "folder" : "openLink", action: ()=> openItem(item) },
+    { label: item.type==="folder" ? "Open folder" : (tabGroupOf(item) ? "Open all " + tabGroupOf(item).length + " sites" : "Open link"), icon: item.type==="folder" ? "folder" : "openLink", action: ()=> openItem(item) },
     { label:"Rename", icon:"rename", hint:"dbl-click", action: ()=>{
         const el = containerFor(parentId).querySelector(`.icon-label[data-id="${item.id}"]`);
         if(el) startRename(el, item);
       } },
   ];
   if(item.type === "bookmark"){
-    opts.push({ label:"Edit URL", icon:"editUrl", action: ()=> openItemModal({mode:"edit", item}) });
+    if(tabGroupOf(item)) opts.push({ label:"Edit tab group\u2026", icon:"editUrl", action: ()=> openTabGroupEditor({ item }) });
+    else opts.push({ label:"Edit URL", icon:"editUrl", action: ()=> openItemModal({mode:"edit", item}) });
   }
   opts.push("sep");
   if(parentId === null){

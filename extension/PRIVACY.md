@@ -12,6 +12,8 @@ part of an ordinary request, like opening any link. on369 does not use them for 
 address bar as soon as it has read them. If you don't want a page's address sent, don't add it with the extension. **Open on369**
 just opens the website. Your bookmarks are then stored by the website in your browser, as described below.
 
+**Tab groups.** When you press "Save open tabs as a group", the extension reads the titles and web addresses of the tabs in that window (your browser asks for the "tabs" permission first), shows them so you can untick any, and hands the ones you keep to the on369 page in your own browser. They are **not** put in the web address and are not sent anywhere by the extension. on369 stores the group on your webtop like any other icon. Clicking a group icon asks the extension to open its sites; the extension opens them as ordinary tabs. A small content script runs only on the on369 website to pass these messages.
+
 ## What on369 stores, and where
 Your icons, folders, notes, tasks, settings and backups are stored in your browser, on your device, in the extension's own storage. They are not sent to the on369 developer or to any server run by on369; on369 has no server and no accounts, and uses no analytics, advertising or tracking.
 

@@ -19,3 +19,15 @@ function extOpenAdd(link, afterTab){
   return extApi.tabs.create({ url: extAddUrl(link), active: true, ...(afterTab && typeof afterTab.index === "number" ? { index: afterTab.index + 1 } : {}) });
 }
 function extOpenSite(){ return extApi.tabs.create({ url: EXT_SITE + "/", active: true }); }
+
+// ---- tab groups ----
+const EXT_GROUP_MAX = 40;
+// A clean, de-duplicated list of {url, title} (web addresses only, at most 40).
+function extCleanGroup(list){
+  const seen = new Set(), out = [];
+  (Array.isArray(list) ? list : []).forEach(x=>{
+    const l = extCleanLink(typeof x === "string" ? x : x && x.url, typeof x === "string" ? "" : x && x.title);
+    if(l && !seen.has(l.url) && out.length < EXT_GROUP_MAX){ seen.add(l.url); out.push(l); }
+  });
+  return out;
+}
