@@ -45,13 +45,27 @@ async function popupLoadTabs(){
   if(!popupList.children.length){ popupList.textContent = "No web tabs are open in this window."; document.getElementById("gsave").disabled = true; }
   popupBox.hidden = false;
 }
+const POPUP_WANT_TABS = "on369.wantTabs";
 popupSave.addEventListener("click", ()=>{
+  // The browser's permission prompt can close this popup (Chrome does). So note the intent first; when the popup is opened
+  // again with the permission granted, the list appears straight away.
+  extApi.storage.local.set({ [POPUP_WANT_TABS]: 1 }).catch(()=>{});
   // request() must run straight from the click; the browser shows its own permission prompt the first time
   extApi.permissions.request({ permissions: ["tabs"] }).then(ok=>{
-    if(!ok){ popupSay("Without that permission the tabs can't be listed.", true); return; }
+    if(!ok){ popupSay("Without that permission the tabs can't be listed.", true); extApi.storage.local.remove(POPUP_WANT_TABS).catch(()=>{}); return; }
+    extApi.storage.local.remove(POPUP_WANT_TABS).catch(()=>{});
     return popupLoadTabs();
   }).catch(()=> popupSay("Couldn't read your tabs.", true));
 });
+// Opened again after the prompt closed the popup: finish what the click started.
+(async function popupResume(){
+  try{
+    const got = await extApi.storage.local.get(POPUP_WANT_TABS);
+    if(got[POPUP_WANT_TABS] && await extApi.permissions.contains({ permissions: ["tabs"] })){
+      await extApi.storage.local.remove(POPUP_WANT_TABS); await popupLoadTabs();
+    }
+  }catch(e){}
+})();
 document.getElementById("gsave").addEventListener("click", async ()=>{
   const tabs = [...popupList.querySelectorAll("input:checked")].map(b=> ({ url: b.value, title: b.dataset.title }));
   if(!tabs.length){ popupSay("Tick at least one tab.", true); return; }
