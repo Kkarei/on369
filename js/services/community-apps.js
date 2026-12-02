@@ -79,6 +79,59 @@ function commAddToWebtop(app){
   return true;
 }
 
+// If the website is one of the built-in catalog apps, reuse its category and description as a starting point.
+function commGuess(domain){
+  for(const id of Object.keys(APP_CATALOG)){
+    const a = APP_CATALOG[id], p = commParseUrl(a.url);
+    if(p && p.domain === domain) return { category: (a.categories || []).find(c=> commCategories().includes(c)) || "", description: String(a.desc || "").slice(0, 140) };
+  }
+  return { category:"", description:"" };
+}
+
+// The small window asked before sharing: what is being shared, the approval warning, and a category. Resolves the category, or null if cancelled.
+function commAskShare({ name, domain, category }){
+  return new Promise((resolve)=>{
+    const back = document.createElement("div"); back.className = "cloud-modal-back";
+    const box = document.createElement("div"); box.className = "cloud-modal confirm-modal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    const title = document.createElement("div"); title.className = "confirm-title"; title.textContent = "Share to Discovery";
+    const msg = document.createElement("p"); msg.textContent = `\u201C${name}\u201D (${domain}) isn't in Discovery yet. It will be shared with everyone once the admin approves it.`;
+    const label = document.createElement("p"); label.className = "cloud-note"; label.textContent = "Pick the category it belongs to:";
+    const sel = document.createElement("select"); sel.setAttribute("aria-label", "Category"); sel.className = "disc-share-select";
+    sel.append(new Option("Choose a category\u2026", ""));
+    commCategories().forEach(k=> sel.append(new Option(CATEGORY_LABELS[k], k)));
+    sel.value = category || "";
+    const err = document.createElement("p"); err.className = "cloud-msg err"; err.hidden = true;
+    const ok = document.createElement("button"); ok.className = "primary"; ok.type = "button"; ok.textContent = "Share";
+    const no = document.createElement("button"); no.type = "button"; no.textContent = "Cancel";
+    const done = (v)=>{ document.removeEventListener("keydown", onKey, true); back.remove(); resolve(v); };
+    const onKey = (e)=>{ if(e.key === "Escape"){ e.stopPropagation(); done(null); } };
+    ok.addEventListener("click", ()=>{ if(!sel.value){ err.textContent = "Please choose a category."; err.hidden = false; return; } done(sel.value); });
+    no.addEventListener("click", ()=> done(null));
+    back.addEventListener("pointerdown", (e)=>{ if(e.target === back) done(null); });
+    document.addEventListener("keydown", onKey, true);
+    box.append(title, msg, label, sel, err, ok, no); back.appendChild(box); document.body.appendChild(back); sel.focus();
+  });
+}
+
+// Right-click an icon > "Share to Discovery". Skips apps that are already listed; otherwise warns that the admin must approve it first.
+async function shareToDiscovery(item){
+  const parsed = (item.type === "bookmark" || item.type === "webapp") && !tabGroupOf(item) ? commParseUrl(item.url) : null;
+  if(!parsed){ statusEl.textContent = "Only bookmarks and web apps with a website address can be shared."; return; }
+  if(!cloudConfigured()){ statusEl.textContent = "Discovery isn't set up yet."; return; }
+  if(!sess){ statusEl.textContent = "Sign in with Google to share an app."; openDiscover(); return; }
+  let apps = null; try{ apps = await commFetchApps(); }catch(_){}
+  const known = apps && apps.find(a=> a.domain === parsed.domain);
+  if(known){ statusEl.textContent = `${known.name} is already in Discovery.`; return; }
+  const name = String(item.label || "").trim().slice(0, 40) || parsed.domain;
+  const guess = commGuess(parsed.domain);
+  const category = await commAskShare({ name, domain: parsed.domain, category: guess.category });
+  if(!category) return;
+  try{
+    await commSuggest({ url: parsed.url, name, category, description: guess.description });
+    statusEl.textContent = `Thanks! \u201C${name}\u201D will be shared once the admin approves it.`;
+  }catch(e){ statusEl.textContent = e.message || "Couldn't share this app."; }
+}
+
 const openDiscover = ()=> AppManager.launch("discover", { title:"Discover apps", color: COLORS[2] });
 
 function renderDiscoverApp(body){

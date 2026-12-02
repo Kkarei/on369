@@ -131,3 +131,57 @@ test("Ctrl+K and the add menu can open it", async ({ openApp }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator(".disc-app")).toBeVisible();
 });
+
+/* ---------- Share to Discovery (right-click an icon) ---------- */
+const addBookmark = (page, label, url) => page.evaluate(([label, url]) => { const s = nextFreeSlot(null); state.icons.push(createItem("bookmark", { label, url, x: s.x, y: s.y, parentId: null })); render(); }, [label, url]);
+const rightClick = (page, label) => page.locator("#gridLayer > .icon", { hasText: label }).click({ button: "right" });
+const status = (page) => page.locator("#status");
+
+test("Share to Discovery is in the icon menu for bookmarks and web apps, not folders", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await addBookmark(page, "Newsite", "https://newsite.dev");
+  await page.evaluate(() => { const s = nextFreeSlot(null); state.icons.push(createItem("folder", { label: "Stuff", x: s.x, y: s.y, parentId: null })); render(); });
+  await rightClick(page, "Newsite");
+  await expect(page.locator(".ctx-item", { hasText: "Share to Discovery" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await rightClick(page, "Stuff");
+  await expect(page.locator(".ctx-item", { hasText: "Share to Discovery" })).toHaveCount(0);
+});
+
+test("Share to Discovery: signed out opens Discover; already listed says so; new asks with the approval warning", async ({ openApp }) => {
+  const page = await openApp("laptop"); const calls = await mockSupabase(page);
+  await addBookmark(page, "Alpha", "https://www.alpha.com"); await addBookmark(page, "Newsite", "https://newsite.dev");
+  // signed out
+  await rightClick(page, "Newsite"); await page.locator(".ctx-item", { hasText: "Share to Discovery" }).click();
+  await expect(page.locator(".disc-app")).toBeVisible();
+  await expect(status(page)).toContainText("Sign in with Google");
+  await page.evaluate(() => { windows.slice().forEach((w) => closeWindowNow(w.id)); });
+  await signIn(page);
+  // already listed: no question, no request
+  await rightClick(page, "Alpha"); await page.locator(".ctx-item", { hasText: "Share to Discovery" }).click();
+  await expect(page.locator(".confirm-modal")).toHaveCount(0);
+  await expect(status(page)).toContainText("Alpha is already in Discovery.");
+  expect(calls.length).toBe(0);
+  // new: warning shown, cancel sends nothing
+  await rightClick(page, "Newsite"); await page.locator(".ctx-item", { hasText: "Share to Discovery" }).click();
+  const modal = page.locator(".confirm-modal");
+  await expect(modal).toContainText("isn't in Discovery yet");
+  await expect(modal).toContainText("once the admin approves it");
+  await modal.getByRole("button", { name: "Share", exact: true }).click();
+  await expect(modal).toContainText("Please choose a category.");                      // category is required
+  await modal.getByRole("button", { name: "Cancel" }).click();
+  await expect(modal).toHaveCount(0); expect(calls.length).toBe(0);
+  // new: share
+  await rightClick(page, "Newsite"); await page.locator(".ctx-item", { hasText: "Share to Discovery" }).click();
+  await page.locator(".confirm-modal select").selectOption("development");
+  await page.locator(".confirm-modal").getByRole("button", { name: "Share", exact: true }).click();
+  await expect(status(page)).toContainText("will be shared once the admin approves it");
+  expect(JSON.parse(calls.at(-1).body)).toEqual({ domain: "newsite.dev", url: "https://newsite.dev", name: "Newsite", description: "", category: "development" });
+});
+
+test("Share to Discovery guesses the category for built-in catalog apps", async ({ openApp }) => {
+  const page = await openApp("laptop"); await mockSupabase(page); await signIn(page);
+  await addBookmark(page, "Docs", "https://docs.google.com");
+  await rightClick(page, "Docs"); await page.locator(".ctx-item", { hasText: "Share to Discovery" }).click();
+  await expect(page.locator(".confirm-modal select")).toHaveValue("productivity");
+});

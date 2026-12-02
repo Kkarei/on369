@@ -187,6 +187,7 @@ function showIconContextMenu(x, y, item, parentId){
     if(tabGroupOf(item)) opts.push({ label:"Edit tab group\u2026", icon:"editUrl", action: ()=> openTabGroupEditor({ item }) });
     else opts.push({ label:"Edit URL", icon:"editUrl", action: ()=> openItemModal({mode:"edit", item}) });
   }
+  if((item.type === "bookmark" || item.type === "webapp") && !tabGroupOf(item)) opts.push({ label:"Share to Discovery", icon:"globe", action: ()=> shareToDiscovery(item) });
   opts.push("sep");
   if(parentId === null){
     opts.push({ label:"Group into a shelf", icon:"grid", action: ()=>{
