@@ -29,6 +29,7 @@ function prefEntries(){
     { key:"webtops", value: state.webtops },
     { key:"activeWebtop", value: state.activeWebtop },
     { key:"boardPresets", value: state.boardPresets },
+    { key:"scenes", value: state.scenes },
     { key:"timeFormat", value: state.timeFormat },
     { key:"dateFormat", value: state.dateFormat },
     { key:"timeZone", value: state.timeZone }

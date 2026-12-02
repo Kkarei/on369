@@ -125,7 +125,8 @@ function showCanvasContextMenu(x, y, parentId){
       { label:"Date modified", icon:"clock", action: ()=> sortChildren(parentId, "modified") },
       { label:"Type", icon:"tag", action: ()=> sortChildren(parentId, "type") }
     ] },
-    { label:"Refresh", icon:"refresh", action: ()=> refreshWebtop(parentId) }
+    { label:"Refresh", icon:"refresh", action: ()=> refreshWebtop(parentId) },
+    { label:"Scenes", icon:"wallpaper", submenu: sceneMenuEntries() }
   ];
   // Only offered while the wallpaper is set to change automatically: jump to the next picture now
   // (respects the shuffle setting and restarts the timer, same as an automatic change).

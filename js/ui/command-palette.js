@@ -91,6 +91,11 @@ function cmdkBuildEntries(){
   act("Import bookmarks…", "import", ()=> triggerBookmarkImport(null), "browser html file");
   act("Open Getting Started", "view", ()=> AppManager.launch("getting-started", { title:"Getting Started", color: COLORS[1] }), "help guide tour");
 
+  // Scenes (saved looks)
+  state.scenes.forEach(sc=> add({ group: "Scenes", title: "Scene: " + sc.name, sub: sceneMatches(sc) ? "Current scene" : "Scene", keywords: "look theme wallpaper switch appearance " + sc.name, icon: "wallpaper", weight: -5,
+    run: ()=> sceneApply(sc.id) }));
+  act("Save current look as a scene…", "export", sceneAskAndSave, "scene look theme wallpaper remember");
+
   // Themes
   THEMES.forEach(t=> add({ group: "Themes", title: "Theme: " + t.name, sub: state.theme === t.id ? "Current theme" : "Theme", keywords: "colours colors appearance dark light", icon: "view", weight: -5,
     run: ()=>{ state.theme = t.id; applyAppearance(); save(); } }));
@@ -147,7 +152,7 @@ function cmdkScore(e, tokens){
 
 function cmdkCompute(query){
   const q = query.trim().toLowerCase();
-  const groupOrder = ["Recent", "Icons", "Notes", "Tasks", "Apps", "Webtops", "Actions", "Themes", "Web"];
+  const groupOrder = ["Recent", "Icons", "Notes", "Tasks", "Apps", "Webtops", "Actions", "Scenes", "Themes", "Web"];
   let rows;
   if(!q){
     const recent = usageRanked("recent", 6, true).map(r=> cmdkEntries.find(e=> e.glyphItem && e.glyphItem.id === r.item.id)).filter(Boolean)

@@ -129,9 +129,21 @@ function tvIsDark(){
   if(!m) return true;
   const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
 }
+// Are the tile's colours dark right now? ("auto" follows the on369 theme.)
+function tvEffectiveDark(p){ return p.theme === "dark" ? true : p.theme === "light" ? false : tvIsDark(); }
+// The little sun/moon button on the tile: flips it to the other colours and remembers that (the "Colours" setting).
+function tvToggleTheme(p){ p.theme = tvEffectiveDark(p) ? "light" : "dark"; save(); render(); }
+function tvThemeButton(rec, dark){
+  const b = document.createElement("button"); b.type = "button"; b.className = "tv-theme-btn";
+  const label = dark ? "Switch this chart to light colours" : "Switch this chart to dark colours";
+  b.title = label; b.setAttribute("aria-label", label);
+  b.textContent = dark ? "\u2600\uFE0E" : "\u263E";                    // shows where you will go: sun = light, moon = dark
+  b.addEventListener("click", (e)=>{ e.stopPropagation(); tvToggleTheme(rec.p); });
+  return b;
+}
 function tvConfig(p){
   // "auto" follows on369 and lets the board show through; "dark" / "light" are fixed and paint their own background
-  const dark = p.theme === "dark" ? true : p.theme === "light" ? false : tvIsDark();
+  const dark = tvEffectiveDark(p);
   const base = { colorTheme: dark ? "dark" : "light", isTransparent: p.theme !== "dark" && p.theme !== "light", locale: "en", width: "100%", height: "100%" };
   if(p.mode === "tape") return { script:"ticker-tape", cfg: Object.assign(base, { showSymbolLogo:true, displayMode:"adaptive", height:undefined,
     symbols: [].concat(...TV_QUOTE_GROUPS.slice(0, 4).map(g=> g.symbols.slice(0, 3))).map(([proName, title])=> ({ proName, title })) }) };
@@ -198,8 +210,12 @@ function renderTvchartTile(w, tile, box){
   const slot = bx("div", "tv-slot"); box.appendChild(slot);
   let rec = tvHosts.get(id);
   if(rec && rec.key !== key){ rec.host.remove(); tvHosts.delete(id); rec = null; }       // its own settings changed: a new embed
-  if(!rec){ rec = { key, host: tvMakeHost(script, cfg), slot, radius:"", goneAt:0 }; rec.host.classList.add("tv-host"); tvLayerEl().appendChild(rec.host); tvHosts.set(id, rec); }
-  rec.slot = slot; rec.goneAt = 0;
+  if(!rec){
+    rec = { key, host: tvMakeHost(script, cfg), slot, radius:"", goneAt:0, p };
+    rec.host.classList.add("tv-host"); rec.host.appendChild(tvThemeButton(rec, tvEffectiveDark(p)));
+    tvLayerEl().appendChild(rec.host); tvHosts.set(id, rec);
+  }
+  rec.slot = slot; rec.goneAt = 0; rec.p = p;                   // p is replaced when the board is rebuilt, so keep the latest one
   tvSync(); tvKeepSynced();
 }
 

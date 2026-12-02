@@ -7,7 +7,7 @@ let resizeTimer = null;
 function initMain(){
   let finished = false;
   const showApp = ()=>{
-    applyAppearance(); applyChromeVisibility(); applyHideIcons(); applyIconScale(); applyUserNote(); updateClipFillToggle(); renderWebtopTabs(); tickClock(); render();
+    applyAppearance(); applyChromeVisibility(); applyHideIcons(); applyIconScale(); applyUserNote(); updateClipFillToggle(); renderWebtopTabs(); renderScenesList(); tickClock(); render();
     const shared = takeSharedLink();     // a link shared to on369 (or ?url=...): offer to add it
     if(sess && sess.needsResolve) AppManager.launch("cloud", { title:"Cloud Backup", color: COLORS[1] });
     else if(!state.gettingStartedDismissed && !shared) AppManager.launch("getting-started", { title:"Getting Started", color: COLORS[1] });
@@ -55,6 +55,7 @@ initStatePersistence();
 initWebtopWebtops();
 initUiModals();
 initUiCommandPalette();
+initUiScenes();
 initWindowsWindowManager();
 initUiAppPicker();
 initServicesBookmarkImport();
