@@ -69,6 +69,7 @@ initAppsGettingStarted();
 initUiSearchBar();
 initUiTouchLongPress();
 initServicesCloudBackup();
+initServicesCommunityApps();
 initServicesFileBackup();
 initServicesBackupReminder();
 initServicesReminders();

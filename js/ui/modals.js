@@ -200,6 +200,7 @@ function initUiModals(){
       { label:"Bookmark", icon:"bookmark", action: ()=> openItemModal({ mode:"create", type:"bookmark", parentId }) },
       { label:"Folder", icon:"folder", action: ()=> openItemModal({ mode:"create", type:"folder", parentId }) },
       { label:"Web app", icon:"globe", action: ()=> openWebAppPicker({ parentId }) },
+      { label:"Discover apps", icon:"globe", hint:"Community picks", action: openDiscover },
       { label:"Utility apps", icon:"grid", hint:"Calculator, Todo\u2026", action: ()=> openAppPicker(parentId) }
     ];
     if(onWebtop) items.push({ label:"Widget", icon:"grid", submenu: [

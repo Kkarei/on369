@@ -71,6 +71,7 @@ function cmdkBuildEntries(){
   act("New bookmark", "bookmark", ()=> openItemModal({ mode:"create", type:"bookmark", parentId:null }), "add link website");
   act("New folder", "folder", ()=> openItemModal({ mode:"create", type:"folder", parentId:null }), "add group");
   act("Add a web app", "globe", ()=> openWebAppPicker({ parentId:null }), "web app catalog install");
+  act("Discover apps", "globe", openDiscover, "community suggest vote popular new recommended");
   act("Add a utility app", "grid", ()=> openAppPicker(null), "calculator todo notes clock calendar");
   act("Add a Shelf widget", "grid", ()=> openWidgetSettings(addWidget(...spotFor(340, 260), []), window.innerWidth - 260, 120), "widget group");
   act("Add a Clock widget", "clock", ()=> openClockSettings(addClockWidget(...spotFor(300, 160)), window.innerWidth - 260, 120), "widget time");

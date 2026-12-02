@@ -164,6 +164,7 @@ function showCanvasContextMenu(x, y, parentId){
   items.push({ label:"New tab group\u2026", icon:"folder", action: ()=> openTabGroupEditor({ parentId }) });
   items.push({ label:"Utility apps", icon:"grid", action: ()=> openAppPicker(parentId) });
   items.push({ label:"Web app", icon:"globe", action: ()=> openWebAppPicker({ parentId }) });
+  items.push({ label:"Discover apps", icon:"globe", action: openDiscover });
   items.push("sep");
   items.push({ label:"Import bookmarks…", icon:"import", action: ()=> triggerBookmarkImport(parentId) });
   items.push({ label:"Export bookmarks…", icon:"export", action: exportBookmarks });
