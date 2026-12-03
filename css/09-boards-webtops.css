@@ -268,3 +268,7 @@
 .lock-icon{ font-size: calc(40px * var(--fs, 1)); line-height:1; } .lock-name{ font-size: calc(18px * var(--fs, 1)); font-weight:700; }
 .lock-other{ background:none; border:1px solid var(--border); border-radius:10px; color:var(--text-secondary); font:inherit; font-size: calc(13px * var(--fs, 1)); padding:10px; cursor:pointer; min-height:40px; }
 .lock-other:hover{ border-color:var(--accent); color:var(--text-primary); }
+
+/* picker drawn inside the Discover Apps window (no pop-up frame; the window itself scrolls) */
+.wap-inline{ width:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.wap-inline .wap-grid, .wap-inline .wap-list{ max-height:none; overflow:visible; }

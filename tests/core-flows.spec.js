@@ -8,7 +8,7 @@ for (const device of ["laptop", "phone390", "tablet"]) {
     test("add a bookmark from the + menu, open it, delete it, and bring it back with Undo", async ({ openApp }) => {
       const page = await openApp(device); await stubOpen(page); await page.reload(); await page.evaluate(() => windows.slice().forEach((w) => closeWindowNow(w.id)));
       const n0 = await page.evaluate(() => state.icons.length);
-      await press(page, page.locator("#fab")); await page.locator(".ctx-menu .ctx-item", { hasText: "ookmark" }).first().click();
+      await press(page, page.locator("#fab")); await page.locator(".ctx-menu .ctx-item", { hasText: "New App" }).first().click();
       await expect(page.locator("#itemOverlay.open")).toHaveCount(1);
       await page.fill("#itemLabel", "Example"); await page.fill("#itemUrl", "example.com");
       await press(page, page.locator("#itemSave"));

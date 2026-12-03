@@ -118,7 +118,7 @@ async function shareToDiscovery(item){
   const parsed = (item.type === "bookmark" || item.type === "webapp") && !tabGroupOf(item) ? commParseUrl(item.url) : null;
   if(!parsed){ statusEl.textContent = "Only bookmarks and web apps with a website address can be shared."; return; }
   if(!cloudConfigured()){ statusEl.textContent = "Discovery isn't set up yet."; return; }
-  if(!sess){ statusEl.textContent = "Sign in with Google to share an app."; openDiscover(); return; }
+  if(!sess){ statusEl.textContent = "Sign in with Google to share an app."; openDiscover("user"); return; }
   let apps = null; try{ apps = await commFetchApps(); }catch(_){}
   const known = apps && apps.find(a=> a.domain === parsed.domain);
   if(known){ statusEl.textContent = `${known.name} is already in Discovery.`; return; }
@@ -132,11 +132,44 @@ async function shareToDiscovery(item){
   }catch(e){ statusEl.textContent = e.message || "Couldn't share this app."; }
 }
 
-const openDiscover = ()=> AppManager.launch("discover", { title:"Discover apps", color: COLORS[2] });
+// The compass icon used in the window title bar and the taskbar (same style as the top bar button).
+function discoverSVG(color){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>`;
+}
 
+// The Discover Apps window: two tabs. "System Suggested" is the web app picker (apps chosen by on369);
+// "User Suggested" is the community list with votes (renderCommunityPanel above).
+let discTab = "system", discSwitch = null;
 function renderDiscoverApp(body){
+  const shell = document.createElement("div"); shell.className = "disc-shell";
+  const tabs = document.createElement("div"); tabs.className = "disc-tabs"; tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Discover Apps");
+  const panel = document.createElement("div"); panel.className = "disc-panel"; panel.setAttribute("role", "tabpanel");
+  const btns = {};
+  [["system", "System Suggested"], ["user", "User Suggested"]].forEach(([id, label])=>{
+    const b = document.createElement("button"); b.type = "button"; b.className = "disc-tab"; b.setAttribute("role", "tab"); b.textContent = label;
+    b.addEventListener("click", ()=> show(id)); btns[id] = b; tabs.appendChild(b);
+  });
+  function show(id){
+    discTab = id;
+    Object.keys(btns).forEach(k=>{ btns[k].classList.toggle("on", k === id); btns[k].setAttribute("aria-selected", String(k === id)); });
+    panel.innerHTML = "";
+    if(id === "system") openWebAppPicker({ host: panel }); else renderCommunityPanel(panel);
+  }
+  shell.append(tabs, panel); body.innerHTML = ""; body.appendChild(shell);
+  discSwitch = (id)=>{ if(shell.isConnected) show(id); };
+  show(discTab);
+}
+
+// tab: "system" or "user" to jump to that tab; otherwise the window opens on the tab used last.
+function openDiscover(tab){
+  if(tab === "system" || tab === "user") discTab = tab;
+  if(discSwitch && AppManager.isRunning("discover")) discSwitch(discTab);
+  AppManager.launch("discover", { title:"Discover Apps", color: COLORS[2] });
+}
+
+function renderCommunityPanel(host){
   const root = document.createElement("div"); root.className = "disc-app";
-  body.innerHTML = ""; body.appendChild(root);
+  host.appendChild(root);
   const el = (tag, cls, text)=>{ const n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = text; return n; };
   let apps = null, loadErr = "", cat = "all", mode = "popular", mine = { votes: new Set(), pending: [] };
   let msg = "", err = false, showForm = false, busy = false, form = { url:"", name:"", category:"", description:"" };
@@ -210,7 +243,7 @@ function renderDiscoverApp(body){
   function draw(){
     root.innerHTML = "";
     const head = el("div", "disc-head");
-    head.append(el("h3", "", "Discover apps"));
+    head.append(el("h3", "", "Suggested by on369 users"));
     const sortBtn = el("button", "disc-sort", mode === "popular" ? "Most popular" : "Trending");
     sortBtn.type = "button"; sortBtn.title = mode === "popular" ? "Showing most votes first. Click for trending (new apps rise faster)." : "Showing trending. Click for most votes first.";
     sortBtn.addEventListener("click", ()=>{ mode = mode === "popular" ? "trending" : "popular"; draw(); });
@@ -255,10 +288,15 @@ function renderDiscoverApp(body){
 /* Runs once at startup (see main.js). */
 function initServicesCommunityApps(){
   AppManager.register({
-    id: "discover", name: "Discover apps", description: "Find web apps other people recommend, and suggest your own.",
-    version: "1.0.0", developer: "on369", category: "utilities", icon: cloudSVG, render: renderDiscoverApp,
+    id: "discover", name: "Discover Apps", description: "Web apps suggested by on369 and by other people, with votes. Suggest your own.",
+    version: "1.0.0", developer: "on369", category: "utilities", icon: discoverSVG, render: renderDiscoverApp,
     permissions: ["network"], fileAssociations: [], shortcuts: [],
-    defaultWidth: 440, defaultHeight: 540, minWidth: 320, minHeight: 360, maxWidth: 760, maxHeight: 820,
+    defaultWidth: 560, defaultHeight: 620, minWidth: 340, minHeight: 380, maxWidth: 900, maxHeight: 900,
     resizable: true, singleton: true, backgroundCapable: false
   });
+  const btn = document.getElementById("discoverBtn");
+  if(btn){
+    btn.addEventListener("click", ()=> openDiscover());
+    btn.addEventListener("keydown", (e)=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openDiscover(); } });
+  }
 }

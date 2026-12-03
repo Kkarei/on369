@@ -24,7 +24,7 @@ async function mockSupabase(page, { myVotes = [], postError = null } = {}) {
   return calls;
 }
 const signIn = (page) => page.evaluate(() => { sess = { email: "t@example.com", user_id: "u1", access_token: "x", refresh_token: "y", expires_at: Math.floor(Date.now() / 1000) + 3600, synced: true }; });
-const open = async (page) => { await page.evaluate(() => openDiscover()); await expect(page.locator(".disc-app")).toBeVisible(); };
+const open = async (page) => { await page.evaluate(() => openDiscover("user")); await expect(page.locator(".disc-app")).toBeVisible(); };
 const names = (page) => page.locator(".disc-row .disc-name").allTextContents();
 
 test("address parsing and ranking", async ({ openApp }) => {
@@ -123,13 +123,13 @@ test("Add puts the app on the webtop once", async ({ openApp }) => {
   await expect(page.locator(".cloud-msg")).toContainText("already on this webtop");
 });
 
-test("Ctrl+K and the add menu can open it", async ({ openApp }) => {
+test("Ctrl+K can open it", async ({ openApp }) => {
   const page = await openApp("laptop");
   await page.keyboard.press("Control+k");
   await page.locator(".cmdk-input").fill("discover apps");
-  await expect.poll(() => page.evaluate(() => cmdkRows[0] && cmdkRows[0].title)).toBe("Discover apps");
+  await expect.poll(() => page.evaluate(() => cmdkRows[0] && cmdkRows[0].title)).toBe("Discover Apps");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".disc-app")).toBeVisible();
+  await expect(page.locator(".disc-shell")).toBeVisible();
 });
 
 /* ---------- Share to Discovery (right-click an icon) ---------- */
@@ -184,4 +184,59 @@ test("Share to Discovery guesses the category for built-in catalog apps", async 
   await addBookmark(page, "Docs", "https://docs.google.com");
   await rightClick(page, "Docs"); await page.locator(".ctx-item", { hasText: "Share to Discovery" }).click();
   await expect(page.locator(".confirm-modal select")).toHaveValue("productivity");
+});
+
+/* ---------- Discover Apps window: top bar button, two tabs, menus ---------- */
+const menuLabels = (page) => page.locator(".ctx-item").allTextContents().then((a) => a.map((t) => t.replace(/\s+/g, " ").trim()));
+
+test("the top bar has a Discover Apps button just before the cloud icon; it opens a window with two tabs", async ({ openApp }) => {
+  const page = await openApp("laptop"); await mockSupabase(page);
+  expect(await page.evaluate(() => document.getElementById("discoverBtn").nextElementSibling.id)).toBe("cloudBtn");
+  await page.locator("#discoverBtn").click();
+  await expect(page.locator(".disc-tab")).toHaveText(["System Suggested", "User Suggested"]);
+  await expect(page.locator(".disc-tab.on")).toHaveText("System Suggested");        // opens on the apps suggested by on369
+  await expect(page.locator(".wap-inline .wap-pill").first()).toBeVisible();
+  await page.locator(".disc-tab", { hasText: "User Suggested" }).click();
+  await expect(page.locator(".disc-row")).toHaveCount(3);
+  await page.locator(".disc-tab", { hasText: "System Suggested" }).click();
+  await expect(page.locator(".disc-row")).toHaveCount(0);
+  await expect(page.locator(".wap-inline")).toBeVisible();
+});
+
+test("System Suggested adds an app and the window stays open; asking for the user tab again switches to it", async ({ openApp }) => {
+  const page = await openApp("laptop"); await mockSupabase(page);
+  await page.locator("#discoverBtn").click();
+  const card = page.locator(".wap-inline .wap-card").first();
+  const name = await card.locator("b").textContent();
+  await card.click();
+  await expect(page.locator(".disc-shell")).toBeVisible();
+  await expect(page.locator(".wap-inline .wap-status")).toContainText(`${name} added to your webtop.`);
+  expect(await page.evaluate((n) => state.icons.filter((i) => i.type === "webapp" && i.label === n && i.space === state.activeWebtop).length, name)).toBe(1);
+  await expect(page.locator(".wap-inline .wap-added").first()).toBeVisible();
+  await page.evaluate(() => openDiscover("user"));                                  // already open: switch tab, no second window
+  await expect(page.locator(".disc-tab.on")).toHaveText("User Suggested");
+  expect(await page.locator(".disc-shell").count()).toBe(1);
+});
+
+test("the + menu and the right-click menu offer New App, Add Web App and one Discover Apps entry", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await page.locator("#fab").click();
+  let labels = await menuLabels(page);
+  for (const want of ["New App", "Add Web App", "Discover Apps"]) expect(labels.some((l) => l.startsWith(want))).toBe(true);
+  for (const gone of ["Bookmark", "Web app", "Discover apps"]) expect(labels.some((l) => l.startsWith(gone))).toBe(false);
+  expect(labels.filter((l) => l.startsWith("Discover")).length).toBe(1);
+  await page.locator(".ctx-item", { hasText: "Add Web App" }).click();
+  await expect(page.locator("#itemModalTitle")).toHaveText("Add web app");
+  await page.keyboard.press("Escape");
+  await page.mouse.click(700, 600, { button: "right" });
+  labels = await menuLabels(page);
+  for (const want of ["New App", "Add Web App", "Discover Apps"]) expect(labels.some((l) => l.startsWith(want))).toBe(true);
+  for (const gone of ["New bookmark", "Web app", "Discover apps"]) expect(labels.some((l) => l.startsWith(gone))).toBe(false);
+  expect(labels.filter((l) => l.startsWith("Discover")).length).toBe(1);
+  await page.locator(".ctx-item", { hasText: "New App" }).click();
+  await expect(page.locator("#itemModalTitle")).toHaveText("New bookmark");
+  await page.keyboard.press("Escape");
+  await page.mouse.click(700, 600, { button: "right" });
+  await page.locator(".ctx-item", { hasText: "Discover Apps" }).click();
+  await expect(page.locator(".disc-tab")).toHaveCount(2);
 });

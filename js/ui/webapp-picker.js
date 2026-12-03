@@ -9,6 +9,10 @@
    two no longer do the same thing: Bookmark is for a URL you provide,
    Web app is for picking a known one, by name and real icon.
 
+   Inline mode: openWebAppPicker({ host }) draws the same picker inside `host` (the "System Suggested" tab of the
+   Discover Apps window, see community-apps.js) instead of a pop-up. It never closes itself, adds to whatever folder
+   or webtop is showing at that moment, and shows a short note after each add.
+
    Local DOM helper, deliberately NOT named like boards.js's `bx` — both
    files share one global scope via plain <script> tags, so reusing that
    exact name here would be a duplicate top-level `const` and a parse error
@@ -30,19 +34,20 @@ const WAP_PRICING_LABELS = { free:"Free", freemium:"Freemium", paid:"Paid", unkn
 
 function openWebAppPicker(opts){
   opts = opts || {};
-  const parentId = opts.parentId != null ? opts.parentId : null;
+  let parentId = opts.parentId != null ? opts.parentId : null;
+  const inline = !!opts.host;
+  const syncParent = ()=>{ if(inline) parentId = currentFolderId; };
   let activeCat = "featured";
   let query = "";
 
-  const back = wapEl("div", "cloud-modal-back");
-  const box = wapEl("div", "cloud-modal preset-modal webapp-picker");
-  box.setAttribute("role", "dialog");
-  box.setAttribute("aria-modal", "true");
+  const back = inline ? null : wapEl("div", "cloud-modal-back");
+  const box = wapEl("div", inline ? "webapp-picker wap-inline" : "cloud-modal preset-modal webapp-picker");
+  if(!inline){ box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); }
 
-  const close = ()=>{ document.removeEventListener("keydown", onKey, true); tip.remove(); back.remove(); };
+  const close = ()=>{ if(inline) return; document.removeEventListener("keydown", onKey, true); tip.remove(); back.remove(); };
   const onKey = (e)=>{ if(e.key === "Escape"){ e.stopPropagation(); close(); } };
 
-  box.appendChild(wapEl("div", "confirm-title", "Add a web app"));
+  if(!inline) box.appendChild(wapEl("div", "confirm-title", "Add a web app"));
   box.appendChild(wapEl("p", "cloud-note", "Tap an app to add it to your webtop. Tap the arrow on an app to visit its website first, or add any other site as a bookmark."));
   box.appendChild(wapEl("p", "cloud-note wap-disclaimer", "These are third-party services, not part of on369 — opening one may ask you to sign in with your own account. Pricing (shown on each app) varies: Free, Freemium or Paid."));
 
@@ -142,6 +147,7 @@ function openWebAppPicker(opts){
   }
 
   function pick(app){
+    syncParent();
     if(alreadyHas(app.url)){
       statusEl.textContent = `${app.label} is already on this webtop.`;
       return;
@@ -157,6 +163,7 @@ function openWebAppPicker(opts){
     tryEnrichWebApp(item);
     save();
     render();
+    if(inline){ draw(); statusEl.textContent = `${app.label} added to your webtop.`; return; }
     close();
   }
 
@@ -239,6 +246,7 @@ function openWebAppPicker(opts){
   }
 
   function draw(){
+    syncParent();
     hideTooltip();
     const q = query.trim().toLowerCase();
     let list;
@@ -290,13 +298,23 @@ function openWebAppPicker(opts){
   const footer = wapEl("div", "wap-footer");
   const bmLink = wapEl("button", "wap-link", "Don't see it? Add a bookmark instead");
   bmLink.type = "button";
-  bmLink.addEventListener("click", ()=>{ close(); openItemModal({ mode:"create", type:"bookmark", parentId }); });
-  const cancel = wapEl("button", "", "Cancel");
-  cancel.type = "button";
-  cancel.addEventListener("click", close);
-  footer.append(bmLink, cancel);
+  bmLink.addEventListener("click", ()=>{ close(); syncParent(); openItemModal({ mode:"create", type:"bookmark", parentId }); });
+  footer.appendChild(bmLink);
+  if(!inline){
+    const cancel = wapEl("button", "", "Cancel");
+    cancel.type = "button";
+    cancel.addEventListener("click", close);
+    footer.appendChild(cancel);
+  }
   box.appendChild(footer);
 
+  if(inline){
+    opts.host.appendChild(box);
+    // The tooltip lives on <body>, so remove it when the window that holds this picker goes away.
+    const watch = new MutationObserver(()=>{ if(!box.isConnected){ tip.remove(); watch.disconnect(); } });
+    watch.observe(document.body, { childList:true, subtree:true });
+    return;
+  }
   back.addEventListener("pointerdown", (e)=>{ if(e.target === back) close(); });
   document.addEventListener("keydown", onKey, true);
   back.appendChild(box);

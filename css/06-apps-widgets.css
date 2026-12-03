@@ -539,3 +539,12 @@
 .disc-form input, .disc-form select{ border:1px solid var(--border-strong); background:var(--bg-0); border-radius:8px; padding:9px 10px; min-height:36px; outline:none; }
 .disc-form button.primary{ padding:9px; min-height:36px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
 .disc-share-select{ width:100%; padding:9px 10px; min-height:36px; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-0); color:var(--text-primary); font-family:inherit; font-size: calc(13px * var(--fs, 1)); }
+
+/* Discover Apps window: two tabs */
+.disc-shell{ display:flex; flex-direction:column; height:100%; min-height:0; background:var(--bg-1); color:var(--text-primary); font-family:var(--font-body); }
+.disc-tabs{ display:flex; gap:6px; padding:10px 14px 0; border-bottom:1px solid var(--border-strong); flex:none; }
+.disc-tab{ padding:8px 14px; min-height:36px; border:1px solid transparent; border-bottom:0; border-radius:10px 10px 0 0; background:transparent; color:var(--text-primary); opacity:.7; font-family:inherit; font-size: calc(13px * var(--fs, 1)); font-weight:600; cursor:pointer; }
+.disc-tab:hover{ background:var(--surface-hover); opacity:1; }
+.disc-tab.on{ background:var(--bg-0); border-color:var(--border-strong); opacity:1; box-shadow:0 2px 0 var(--accent) inset; }
+.disc-panel{ flex:1; min-height:0; overflow:auto; }
+.disc-panel > .disc-app{ height:auto; overflow:visible; }
