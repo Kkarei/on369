@@ -200,14 +200,13 @@ function initUiModals(){
       { label:"Add New App", icon:"bookmark", action: ()=> openItemModal({ mode:"create", type:"bookmark", parentId }) },
       { label:"Folder", icon:"folder", action: ()=> openItemModal({ mode:"create", type:"folder", parentId }) },
       { label:"Discover Apps", icon:"globe", hint:"Find apps", action: ()=> openDiscover() },
-      { label:"Utility apps", icon:"grid", hint:"Calculator, Todo\u2026", action: ()=> openAppPicker(parentId) }
+      { label:"Generic On369 Apps", icon:"grid", hint:"Calculator, Todo\u2026", action: ()=> openAppPicker(parentId) }
     ];
     if(onWebtop) items.push({ label:"Widget", icon:"grid", submenu: [
       { label:"Shelf (group icons)", icon:"grid", action: ()=> openWidgetSettings(addWidget(wx, wy, []), window.innerWidth - 260, 120) },
-      { label:"Clock", icon:"clock", action: ()=> openClockSettings(addClockWidget(wx, wy), window.innerWidth - 260, 120) },
-      { label:"Calendar", icon:"calendar", action: ()=> openClockSettings(addCalendarWidget(wx, wy), window.innerWidth - 260, 120) },
       { label:"Most used", icon:"star", hint:"Auto-filled", action: ()=> openRecentsSettings(addRecentsWidget(wx, wy), window.innerWidth - 260, 120) },
-      "sep", ...tileWidgetMenuItems(wx, wy, window.innerWidth - 260, 120),
+      "sep", genericWidgetMenuItem(wx, wy, window.innerWidth - 260, 120),
+      { label:"App widgets", icon:"grid", hint:"From web apps", submenu: awWidgetMenuItems(wx, wy, window.innerWidth - 260, 120) },
       { label:"Board (presets)\u2026", icon:"grid", action: ()=> openBoardPresetPicker({ title:"Add a board", onPick: (p)=> startAddBoard(p) }) }
     ] });
     items.push("sep", { label:"Import bookmarks\u2026", icon:"import", action: ()=> triggerBookmarkImport(parentId) });

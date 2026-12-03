@@ -40,7 +40,7 @@ const CATEGORY_LABELS = {
   finance:       "Finance & Trading",
   business:      "Business Tools",
   utilities:     "Everyday Utilities",
-  on369:         "Other on369 Apps"
+  on369:         "Other Apps made by On369"
 };
 
 // Order the category picker shows them in (Featured first, then the rest
@@ -48,7 +48,7 @@ const CATEGORY_LABELS = {
 const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
 
 // Hand-picked, broadly useful starting point for the "Featured" pill.
-const FEATURED_IDS = ["google-docs", "chatgpt", "canva", "github", "notion", "youtube", "google-drive", "trello"];
+const FEATURED_IDS = ["google-docs", "chatgpt", "canva", "github", "notion", "youtube", "google-drive", "trello", "pencraft-notes", "beartly-ui-builder"];
 
 const APP_CATALOG = {
   // Productivity & Office

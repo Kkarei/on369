@@ -16,15 +16,25 @@ function addTileWidget(type, wx, wy, props, label){
   return w;
 }
 
-// Menu items for "Add widget": one per tile type that works on its own.
+// Menu items for "Add widget": one per tile type that works on its own. The two market tiles are left out here:
+// they are listed under  App widgets > Finance  (CoinGecko and TradingView).
 function tileWidgetMenuItems(wx, wy, popX, popY){
-  return TILE_WIDGET_TYPES.map(type=>{
+  return TILE_WIDGET_TYPES.filter(type=> type !== "markets" && type !== "tvchart").map(type=>{
     const d = TILE_TYPES[type];
     return { label: d.icon + "  " + d.name, hint: d.desc, action: ()=>{
       const w = addTileWidget(type, wx, wy);
       if(w && (type === "countdown" || type === "headlines")) openTileWidgetSettings(w, popX, popY);
     } };
   });
+}
+
+// "Generic On369 widgets": on369's own widgets in one submenu (clock, calendar, to-do list, tasks, note, forecast, countdown, habits, headlines).
+function genericWidgetMenuItem(wx, wy, popX, popY){
+  return { label:"Generic On369 widgets", icon:"grid", submenu: [
+    { label:"Clock", icon:"clock", action: ()=> openClockSettings(addClockWidget(wx, wy), popX, popY) },
+    { label:"Calendar", icon:"calendar", action: ()=> openClockSettings(addCalendarWidget(wx, wy), popX, popY) },
+    ...tileWidgetMenuItems(wx, wy, popX, popY)
+  ] };
 }
 
 function openTileWidgetSettings(w, x, y){

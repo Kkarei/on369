@@ -1,15 +1,20 @@
 "use strict";
 
 /* ============ CONTEXT MENUS ============ */
-let activeSubmenu = null;
+// Flyouts that are open, shallowest first. A flyout can open another one (Add widget > App widgets > Media),
+// so there can be several at once; each entry is { el, trigger } (the flyout and the row that opened it).
+let submenuStack = [];
+let menuHoverTimer = 0;
+const MENU_HOVER_MS = 120;      // a short pause, so moving the mouse diagonally towards a flyout doesn't close it
 
-let activeSubmenuTrigger = null;
-
-
-function closeSubmenu(){
-  if(activeSubmenu){ activeSubmenu.remove(); activeSubmenu = null; }
-  if(activeSubmenuTrigger){ activeSubmenuTrigger.setAttribute("aria-expanded", "false"); activeSubmenuTrigger = null; }
+// Closes the flyouts at this depth and deeper (no argument = all of them).
+function closeSubmenu(fromDepth){
+  clearTimeout(menuHoverTimer);
+  const keep = fromDepth || 0;
+  while(submenuStack.length > keep){ const s = submenuStack.pop(); s.el.remove(); s.trigger.setAttribute("aria-expanded", "false"); }
 }
+// 0 for the main menu, 1 for its flyout, 2 for a flyout of that flyout...
+function menuDepthOf(menuEl){ return menuEl === activeCtxMenu ? 0 : submenuStack.findIndex(s=> s.el === menuEl) + 1; }
 
 function closeCtxMenu(){
   closeSubmenu();
@@ -44,12 +49,18 @@ function buildMenuEl(items){
     if(it.submenu){
       row.setAttribute("aria-haspopup", "true");
       row.setAttribute("aria-expanded", "false");
-      row.addEventListener("click", (e)=>{ e.stopPropagation(); openSubmenu(row, it.submenu); });
+      row.addEventListener("click", (e)=>{ e.stopPropagation(); clearTimeout(menuHoverTimer); openSubmenu(row, it.submenu, menu, true); });
+      // Pointing at it opens the flyout (click, touch and keyboard still work too).
+      row.addEventListener("mouseenter", ()=>{ clearTimeout(menuHoverTimer); menuHoverTimer = setTimeout(()=> openSubmenu(row, it.submenu, menu, false), MENU_HOVER_MS); });
+      row.addEventListener("mouseleave", ()=> clearTimeout(menuHoverTimer));
     }else{
       row.addEventListener("click", ()=>{ if(it.disabled) return; closeCtxMenu(); it.action(); });
+      // Pointing at an ordinary row closes any flyout that belongs to a row above or below it.
+      row.addEventListener("mouseenter", ()=>{ clearTimeout(menuHoverTimer); menuHoverTimer = setTimeout(()=> closeSubmenu(menuDepthOf(menu)), MENU_HOVER_MS); });
     }
     menu.appendChild(row);
   });
+  menu.addEventListener("mouseenter", ()=> clearTimeout(menuHoverTimer));        // reached a flyout in time: keep it
   // Scoped to this level's own rows (direct children) so an open submenu's
   // keyboard nav doesn't also get intercepted by the parent menu's
   // identical listener further up the (bubbling) DOM chain.
@@ -73,9 +84,10 @@ function buildMenuEl(items){
 // viewport-relative left/top math. Keeping it a body-level sibling avoids
 // that entirely; closeCtxMenu()/the outside-click handler above track it
 // explicitly instead of relying on DOM nesting for cleanup.
-function openSubmenu(triggerRow, items){
-  if(activeSubmenuTrigger === triggerRow){ closeSubmenu(); return; }
-  closeSubmenu();
+function openSubmenu(triggerRow, items, parentMenu, focusFirst){
+  const depth = menuDepthOf(parentMenu);
+  if(submenuStack[depth] && submenuStack[depth].trigger === triggerRow) return;      // already open
+  closeSubmenu(depth);                                                              // a different flyout at this level, and anything deeper
   const sub = buildMenuEl(items);
   sub.style.visibility = "hidden";
   document.body.appendChild(sub);
@@ -87,11 +99,10 @@ function openSubmenu(triggerRow, items){
   sub.style.left = left + "px";
   sub.style.top = top + "px";
   sub.style.visibility = "";
-  activeSubmenu = sub;
-  activeSubmenuTrigger = triggerRow;
+  submenuStack.push({ el: sub, trigger: triggerRow });
   triggerRow.setAttribute("aria-expanded", "true");
   const firstRow = sub.querySelector('[role="menuitem"]');
-  if(firstRow) firstRow.focus();
+  if(focusFirst && firstRow) firstRow.focus();
 }
 
 
@@ -152,10 +163,8 @@ function showCanvasContextMenu(x, y, parentId){
     const gr = webtop.getBoundingClientRect(), wx = x - gr.left, wy = y - gr.top;
     items.push({ label:"Add widget", icon:"grid", submenu: [
       { label:"Shelf (group icons)", icon:"grid", action: ()=> openWidgetSettings(addWidget(wx, wy, []), x, y) },
-      { label:"Clock", icon:"clock", action: ()=> openClockSettings(addClockWidget(wx, wy), x, y) },
-      { label:"Calendar", icon:"calendar", action: ()=> openClockSettings(addCalendarWidget(wx, wy), x, y) },
       { label:"Most used", icon:"star", hint:"Auto-filled", action: ()=> openRecentsSettings(addRecentsWidget(wx, wy), x, y) },
-      "sep", ...tileWidgetMenuItems(wx, wy, x, y),
+      "sep", genericWidgetMenuItem(wx, wy, x, y),
       { label:"App widgets", icon:"grid", hint:"From web apps", submenu: awWidgetMenuItems(wx, wy, x, y) },
       { label:"Board (presets)\u2026", icon:"grid", action: ()=> openBoardPresetPicker({ title:"Add a board", onPick: (p)=> startAddBoard(p) }) }
     ] });
@@ -163,7 +172,7 @@ function showCanvasContextMenu(x, y, parentId){
   items.push({ label:"New folder", icon:"folder", action: ()=> openItemModal({mode:"create", type:"folder", parentId}) });
   items.push({ label:"Add New App", icon:"bookmark", action: ()=> openItemModal({mode:"create", type:"bookmark", parentId}) });
   items.push({ label:"New tab group\u2026", icon:"folder", action: ()=> openTabGroupEditor({ parentId }) });
-  items.push({ label:"Utility apps", icon:"grid", action: ()=> openAppPicker(parentId) });
+  items.push({ label:"Generic On369 Apps", icon:"grid", action: ()=> openAppPicker(parentId) });
   items.push({ label:"Discover Apps", icon:"globe", action: ()=> openDiscover() });
   items.push("sep");
   items.push({ label:"Import bookmarks…", icon:"import", action: ()=> triggerBookmarkImport(parentId) });
@@ -250,7 +259,7 @@ function refreshWebtop(parentId){
 function initWebtopContextMenus(){
   document.addEventListener("click", (e)=>{
     const inMenu = activeCtxMenu && activeCtxMenu.contains(e.target);
-    const inSubmenu = activeSubmenu && activeSubmenu.contains(e.target);
+    const inSubmenu = submenuStack.some(s=> s.el.contains(e.target));
     if(activeCtxMenu && !inMenu && !inSubmenu) closeCtxMenu();
   });
 

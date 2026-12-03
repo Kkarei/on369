@@ -74,6 +74,7 @@ test("the Add widget menu lists the new widgets, and boards can use the new tile
   const page = await openApp("laptop");
   await page.evaluate(() => showCanvasContextMenu(500, 400, null));
   await page.evaluate(() => [...document.querySelectorAll(".ctx-item")].find((e) => /Add widget/.test(e.textContent)).click());
+  await page.locator(".ctx-item", { hasText: "Generic On369 widgets" }).click();
   const text = await page.locator("body").innerText();
   for (const n of ["Countdown", "Habits", "Headlines", "To-do list", "Tasks"]) expect(text).toContain(n);
   expect(await page.evaluate(() => Object.keys(TILE_TYPES))).toEqual(expect.arrayContaining(["countdown", "habits", "headlines", "tasks"]));
