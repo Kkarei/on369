@@ -160,8 +160,7 @@ function showCanvasContextMenu(x, y, parentId){
     ] });
   }
   items.push({ label:"New folder", icon:"folder", action: ()=> openItemModal({mode:"create", type:"folder", parentId}) });
-  items.push({ label:"New App", icon:"bookmark", action: ()=> openItemModal({mode:"create", type:"bookmark", parentId}) });
-  items.push({ label:"Add Web App", icon:"globe", action: ()=> openItemModal({mode:"create", type:"webapp", parentId}) });
+  items.push({ label:"Add New App", icon:"bookmark", action: ()=> openItemModal({mode:"create", type:"bookmark", parentId}) });
   items.push({ label:"New tab group\u2026", icon:"folder", action: ()=> openTabGroupEditor({ parentId }) });
   items.push({ label:"Utility apps", icon:"grid", action: ()=> openAppPicker(parentId) });
   items.push({ label:"Discover Apps", icon:"globe", action: ()=> openDiscover() });

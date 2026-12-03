@@ -197,8 +197,7 @@ function initUiModals(){
     const parentId = currentFolderId, onWebtop = parentId === null;
     const n = state.icons.filter(i=> i.type === "widget").length, wx = 60 + (n % 8) * 26, wy = 130 + (n % 8) * 26;   // stagger new widgets so they don't stack exactly
     const items = [
-      { label:"New App", icon:"bookmark", action: ()=> openItemModal({ mode:"create", type:"bookmark", parentId }) },
-      { label:"Add Web App", icon:"globe", action: ()=> openItemModal({ mode:"create", type:"webapp", parentId }) },
+      { label:"Add New App", icon:"bookmark", action: ()=> openItemModal({ mode:"create", type:"bookmark", parentId }) },
       { label:"Folder", icon:"folder", action: ()=> openItemModal({ mode:"create", type:"folder", parentId }) },
       { label:"Discover Apps", icon:"globe", hint:"Find apps", action: ()=> openDiscover() },
       { label:"Utility apps", icon:"grid", hint:"Calculator, Todo\u2026", action: ()=> openAppPicker(parentId) }

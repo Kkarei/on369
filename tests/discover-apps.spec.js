@@ -218,22 +218,22 @@ test("System Suggested adds an app and the window stays open; asking for the use
   expect(await page.locator(".disc-shell").count()).toBe(1);
 });
 
-test("the + menu and the right-click menu offer New App, Add Web App and one Discover Apps entry", async ({ openApp }) => {
+test("the + menu and the right-click menu offer Add New App and one Discover Apps entry", async ({ openApp }) => {
   const page = await openApp("laptop");
   await page.locator("#fab").click();
   let labels = await menuLabels(page);
-  for (const want of ["New App", "Add Web App", "Discover Apps"]) expect(labels.some((l) => l.startsWith(want))).toBe(true);
-  for (const gone of ["Bookmark", "Web app", "Discover apps"]) expect(labels.some((l) => l.startsWith(gone))).toBe(false);
+  for (const want of ["Add New App", "Discover Apps"]) expect(labels.some((l) => l.startsWith(want))).toBe(true);
+  for (const gone of ["Bookmark", "New App", "Add Web App", "Web app", "Discover apps"]) expect(labels.some((l) => l.startsWith(gone))).toBe(false);
   expect(labels.filter((l) => l.startsWith("Discover")).length).toBe(1);
-  await page.locator(".ctx-item", { hasText: "Add Web App" }).click();
-  await expect(page.locator("#itemModalTitle")).toHaveText("Add web app");
+  await page.locator(".ctx-item", { hasText: "Add New App" }).click();
+  await expect(page.locator("#itemModalTitle")).toHaveText("New bookmark");
   await page.keyboard.press("Escape");
   await page.mouse.click(700, 600, { button: "right" });
   labels = await menuLabels(page);
-  for (const want of ["New App", "Add Web App", "Discover Apps"]) expect(labels.some((l) => l.startsWith(want))).toBe(true);
-  for (const gone of ["New bookmark", "Web app", "Discover apps"]) expect(labels.some((l) => l.startsWith(gone))).toBe(false);
+  for (const want of ["Add New App", "Discover Apps"]) expect(labels.some((l) => l.startsWith(want))).toBe(true);
+  for (const gone of ["New bookmark", "New App", "Add Web App", "Web app", "Discover apps"]) expect(labels.some((l) => l.startsWith(gone))).toBe(false);
   expect(labels.filter((l) => l.startsWith("Discover")).length).toBe(1);
-  await page.locator(".ctx-item", { hasText: "New App" }).click();
+  await page.locator(".ctx-item", { hasText: "Add New App" }).click();
   await expect(page.locator("#itemModalTitle")).toHaveText("New bookmark");
   await page.keyboard.press("Escape");
   await page.mouse.click(700, 600, { button: "right" });
