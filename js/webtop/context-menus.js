@@ -156,6 +156,7 @@ function showCanvasContextMenu(x, y, parentId){
       { label:"Calendar", icon:"calendar", action: ()=> openClockSettings(addCalendarWidget(wx, wy), x, y) },
       { label:"Most used", icon:"star", hint:"Auto-filled", action: ()=> openRecentsSettings(addRecentsWidget(wx, wy), x, y) },
       "sep", ...tileWidgetMenuItems(wx, wy, x, y),
+      { label:"App widgets", icon:"grid", hint:"From web apps", submenu: awWidgetMenuItems(wx, wy, x, y) },
       { label:"Board (presets)\u2026", icon:"grid", action: ()=> openBoardPresetPicker({ title:"Add a board", onPick: (p)=> startAddBoard(p) }) }
     ] });
   }

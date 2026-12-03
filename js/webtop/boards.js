@@ -118,27 +118,33 @@ const APPS_SHELF = (title)=> ["shelf", 0, 3, 6, 2, { title, appsShelf:true }];
 const BOARD_PRESETS = [
   { id:"student", emoji:"\u{1F393}", name:"Student", desc:"Assignments, calendar, notes and study apps", cols:6, tiles:[
     ["todo",0,0,2,3,{ title:"Assignments" }], ["calendar",2,0,2,3,{}], ["clock",4,0,2,1,{ label:"Local" }], ["note",4,1,2,2,{ title:"Study notes" }],
-    APPS_SHELF("Study apps")
+    ["shelf", 0, 3, 6, 4, { title:"Study apps", appsShelf:true }],
+    ["app-desmos",0,7,3,4,{}], ["app-phet",3,7,3,4,{}], ["app-wikipedia",0,11,6,2,{ mode:"today" }]
   ], apps:["khan-academy","google-scholar","quizlet","geogebra","notebooklm","wikipedia","ankiweb","desmos"] },
   { id:"developer", emoji:"\u{1F4BB}", name:"Developer", desc:"Tasks, a scratchpad and your coding tools", cols:6, tiles:[
     ["todo",0,0,2,3,{ title:"Tasks" }], ["note",2,0,2,3,{ title:"Scratchpad" }], ["clock",4,0,2,2,{ style:"rings", label:"" }], ["link",4,2,2,1,{ label:"GitHub", url:"https://github.com" }],
-    APPS_SHELF("Dev tools")
+    ["shelf", 0, 3, 6, 4, { title:"Dev tools", appsShelf:true }],
+    ["app-github",0,7,3,3,{}], ["app-devto",3,7,3,3,{}]
   ], apps:["github","mdn","codepen","stackblitz","replit","w3schools","devto","chatgpt","excalidraw"] },
   { id:"creative", emoji:"\u{1F3A8}", name:"Designer", desc:"Ideas, projects and your design tools", cols:6, tiles:[
     ["note",0,0,2,3,{ title:"Ideas" }], ["todo",2,0,2,3,{ title:"Projects" }], ["clock",4,0,2,2,{ style:"glass", label:"Local" }], ["link",4,2,2,1,{ label:"Figma", url:"https://www.figma.com" }],
-    APPS_SHELF("Design tools")
+    ["shelf", 0, 3, 6, 4, { title:"Design tools", appsShelf:true }],
+    ["app-photopea",0,7,6,5,{}]
   ], apps:["figma","canva","photopea","pixlr","unsplash","removebg","squoosh","vectr"] },
   { id:"work", emoji:"\u{1F4BC}", name:"Work", desc:"Tasks, calendar and your office apps", cols:6, tiles:[
     ["todo",0,0,2,3,{ title:"Tasks" }], ["calendar",2,0,2,3,{}], ["clock",4,0,2,1,{ label:"Local" }], ["note",4,1,2,2,{ title:"Focus on" }],
-    APPS_SHELF("Work apps")
+    ["shelf", 0, 3, 6, 4, { title:"Work apps", appsShelf:true }],
+    ["app-gcal",0,7,3,4,{}], ["app-converter",3,7,3,2,{}]
   ], apps:["google-docs","google-sheets","google-slides","gmail","google-drive","google-calendar","slack","zoom"] },
   { id:"writer", emoji:"\u270D\uFE0F", name:"Writer", desc:"A draft, writing goals and your writing tools", cols:6, tiles:[
     ["note",0,0,3,3,{ title:"Draft" }], ["todo",3,0,3,2,{ title:"Writing goals" }], ["clock",3,2,3,1,{ style:"digital", label:"Local" }],
-    APPS_SHELF("Writing tools")
+    ["shelf", 0, 3, 6, 4, { title:"Writing tools", appsShelf:true }],
+    ["app-wikipedia",0,7,6,2,{ mode:"random" }]
   ], apps:["google-docs","notion","google-keep","deepl","google-translate","wikipedia","chatgpt","claude"] },
   { id:"business", emoji:"\u{1F4C8}", name:"Business", desc:"Priorities, calendar, two clocks and team apps", cols:6, tiles:[
     ["todo",0,0,2,3,{ title:"Priorities" }], ["calendar",2,0,2,3,{}], ["clock",4,0,2,1,{ label:"Local" }], ["clock",4,1,2,1,{ tz:"Europe/London", label:"London" }], ["note",4,2,2,1,{ title:"Deals" }],
-    APPS_SHELF("Business tools")
+    ["shelf", 0, 3, 6, 4, { title:"Business tools", appsShelf:true }],
+    ["app-converter",0,7,3,2,{}], ["tvchart",3,7,3,4,{ mode:"quotes" }]
   ], apps:["canva","notion","trello","slack","zoom","gamma","google-sheets","google-calendar"] },
   { id:"trader", emoji:"\u{1F4C8}", name:"Trader", desc:"Live prices, charts, market news, session clocks and trading tools", cols:8, tiles:[
     ["tvchart",0,0,8,1,{ mode:"tape" }],
@@ -147,19 +153,24 @@ const BOARD_PRESETS = [
     ["clock",0,5,2,1,{ tz:"America/New_York", label:"New York" }], ["clock",2,5,2,1,{ tz:"Europe/London", label:"London" }],
     ["clock",4,5,2,1,{ tz:"Asia/Tokyo", label:"Tokyo" }], ["clock",6,5,2,1,{ tz:"Australia/Sydney", label:"Sydney" }],
     ["todo",0,6,2,2,{ title:"Trading plan" }], ["note",2,6,2,2,{ title:"Trade journal" }],
-    ["shelf",4,6,4,2,{ title:"Trading tools", appsShelf:true }]
+    ["shelf",4,6,4,2,{ title:"Trading tools", appsShelf:true }],
+    ["tvchart",0,8,4,4,{ mode:"calendar" }], ["tvchart",4,8,4,4,{ mode:"heatmap" }],
+    ["app-binance",0,12,3,3,{}], ["tvchart",3,12,5,3,{ mode:"stories" }]
   ], apps:["tradingview","bloomberg","yahoo-finance","cnbc","marketwatch","investing","finviz","coingecko","forexfactory","tradingeconomics","xe","seekingalpha"] },
   { id:"gaming", emoji:"\u{1F3AE}", name:"Gaming", desc:"A clock, a backlog and the games you play", cols:6, tiles:[
     ["clock",0,0,2,3,{ style:"classic", label:"Local" }], ["note",2,0,2,3,{ title:"Game night" }], ["todo",4,0,2,3,{ title:"Backlog" }],
-    APPS_SHELF("Games")
+    ["shelf", 0, 3, 6, 4, { title:"Games", appsShelf:true }],
+    ["app-lichess",0,7,3,5,{ mode:"tv" }], ["app-chesscom",3,7,3,5,{}]
   ], apps:["poki","crazygames","itchio","lichess","chesscom","discord","twitch","youtube"] },
   { id:"media", emoji:"\u{1F3A7}", name:"Media", desc:"A watchlist, listen-later list and your players", cols:6, tiles:[
     ["clock",0,0,2,3,{ style:"poster", showDate:true }], ["note",2,0,2,3,{ title:"Watchlist" }], ["todo",4,0,2,3,{ title:"Listen later" }],
-    APPS_SHELF("Watch & listen")
+    ["shelf", 0, 3, 6, 4, { title:"Watch & listen", appsShelf:true }],
+    ["app-spotify",0,7,3,4,{ link:"https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M" }], ["app-youtube",3,7,3,4,{}]
   ], apps:["youtube","spotify","soundcloud","twitch","google-photos"] },
   { id:"start", emoji:"\u{1F3E0}", name:"Start page", desc:"The week ahead and your everyday sites", cols:6, tiles:[
     ["clock",0,0,2,3,{ style:"rings", label:"" }], ["calendar",2,0,4,1,{ style:"week" }], ["note",2,1,4,2,{ title:"Today" }],
-    APPS_SHELF("Favourites")
+    ["shelf", 0, 3, 6, 4, { title:"Favourites", appsShelf:true }],
+    ["app-wikipedia",0,7,3,3,{ mode:"today" }], ["app-wikipedia",3,7,3,3,{ mode:"onthisday" }]
   ], apps:["gmail","youtube","google-maps","github","wikipedia","google-calendar"] },
   { id:"dashboard", emoji:"\u{1F4CA}", name:"Dashboard", desc:"Everything at a glance", cols:8, tiles:[
     ["todo",0,0,2,3,{ title:"To-do", items:[{ t:"Plan the week", d:false }, { t:"Reply to emails", d:false }, { t:"Go for a walk", d:true }] }],
@@ -170,17 +181,21 @@ const BOARD_PRESETS = [
     ["link",2,3,1,1,{ label:"GitHub", url:"https://github.com" }], ["link",3,3,2,1,{ label:"Gmail", url:"https://mail.google.com" }], ["link",5,3,1,1,{ label:"YouTube", url:"https://youtube.com" }],
     ["links",2,4,4,1,{ list:[BL("Maps","https://maps.google.com"), BL("Photos","https://photos.google.com"), BL("Docs","https://docs.google.com"), BL("Sheets","https://sheets.google.com"), BL("Calendar","https://calendar.google.com")] }],
     ["note",2,5,4,1,{ title:"Reminder", text:"" }],
-    ["forecast",6,0,2,6,{}]
+    ["forecast",6,0,2,6,{}],
+    ["app-wikipedia",0,6,4,3,{ mode:"onthisday" }], ["app-converter",4,6,4,3,{}]
   ] },
   { id:"focus", emoji:"\u{1F3AF}", name:"Focus", desc:"A big clock, tasks and a note", cols:4, tiles:[
-    ["clock",0,0,2,3,{ style:"poster", showDate:true }], ["todo",2,0,2,2,{ title:"Today" }], ["note",2,2,2,1,{ title:"Focus on" }], ["search",0,3,4,1,{}]
+    ["clock",0,0,2,3,{ style:"poster", showDate:true }], ["todo",2,0,2,2,{ title:"Today" }], ["note",2,2,2,1,{ title:"Focus on" }], ["search",0,3,4,1,{}],
+    ["app-spotify",0,4,2,4,{ link:"https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ" }], ["app-youtube",2,4,2,4,{}]
   ] },
   { id:"world", emoji:"\u{1F30D}", name:"World clocks", desc:"Three cities, side by side", cols:6, tiles:[
     ["clock",0,0,2,2,{ style:"classic", label:"Local" }], ["clock",2,0,2,2,{ style:"classic", tz:"Europe/London", label:"London" }], ["clock",4,0,2,2,{ style:"classic", tz:"Asia/Tokyo", label:"Tokyo" }],
-    ["note",0,2,6,1,{ title:"Meeting planner" }]
+    ["note",0,2,6,1,{ title:"Meeting planner" }],
+    ["app-converter",0,3,6,2,{}]
   ] },
   { id:"shelves", emoji:"\u{1F5C2}\uFE0F", name:"Shelves", desc:"Two shelves for your icons, plus tasks and a note", cols:6, tiles:[
-    ["shelf",0,0,3,3,{ title:"Daily" }], ["shelf",3,0,3,3,{ title:"Projects" }], ["todo",0,3,3,2,{ title:"Today" }], ["note",3,3,3,2,{ title:"Notes" }]
+    ["shelf",0,0,3,3,{ title:"Daily" }], ["shelf",3,0,3,3,{ title:"Projects" }], ["todo",0,3,3,2,{ title:"Today" }], ["note",3,3,3,2,{ title:"Notes" }],
+    ["app-wikipedia",0,5,6,3,{ mode:"random" }]
   ] },
   { id:"blank", name:"Blank board", desc:"Start empty and add your own tiles", cols:6, tiles:[] }
 ];
@@ -673,12 +688,13 @@ function buildTile(w, tile, st, editing, gridEl, compact){
   return t;
 }
 function openAddTileMenu(w, x, y){
-  buildMenu(Object.entries(TILE_TYPES).filter(([, d])=> !d.hidden).map(([type, d])=>({ label: `${d.icon}  ${d.name}`, hint: d.desc, action: ()=>{
+  const flat = Object.entries(TILE_TYPES).filter(([, d])=> !d.hidden && !d.app).map(([type, d])=>({ label: `${d.icon}  ${d.name}`, hint: d.desc, action: ()=>{
     const spot = firstFreeSpot(w.tiles, w.cols, d.w, d.h);
     const tile = { id: uid(), type, col: spot.col, row: spot.row, w: Math.min(d.w, w.cols), h: d.h, p: tileDefaults(type) };
     if(type === "shelf") newShelfFor(tile);
     w.tiles.push(tile); save(); render();
-  } })), x, y);
+  } }));
+  buildMenu(flat.concat([{ label:"App widgets", icon:"grid", hint:"From web apps", submenu: awBoardMenuItems(w) }]), x, y);
 }
 function renderShelfTile(w, tile, box){
   const shelf = shelfOf(tile) || (()=>{ const s = newShelfFor(tile); save(); return s; })();
@@ -782,6 +798,7 @@ function openTileSettings(w, tile, x, y, opts){
   });
   if(tile.type === "markets") pop.appendChild(bx("div", "cloud-note", "Prices come straight from CoinGecko (crypto) and Frankfurter (currencies). They can be delayed and are not financial advice."));
   if(tile.type === "tvchart") pop.appendChild(bx("div", "cloud-note", "This tile loads TradingView\u2019s free embed, so TradingView can see that you opened it. Prices can be delayed and are not financial advice."));
+  if(TILE_TYPES[tile.type] && TILE_TYPES[tile.type].note) pop.appendChild(bx("div", "cloud-note", TILE_TYPES[tile.type].note));
   if(tile.type === "note") pop.appendChild(bx("div", "cloud-note", "Notes are stored unencrypted. Please don't keep passwords here."));
   if(tile.type === "headlines") pop.appendChild(bx("div", "cloud-note", "Headlines come straight from the feed when it allows that; otherwise through the public service rss2json.com, which then sees the feed address."));
   if(tile.type === "shelf") pop.appendChild(bx("div", "cloud-note", "Drag icons onto this shelf to put them in it. Removing the tile puts its icons back on the webtop."));

@@ -79,6 +79,7 @@ function cmdkBuildEntries(){
   act("Add a Most used widget", "star", ()=> openRecentsSettings(addRecentsWidget(...spotFor(340, 210)), window.innerWidth - 260, 120), "widget favourites recent frequent");
   TILE_WIDGET_TYPES.forEach(type=>{ const d = TILE_TYPES[type];
     act("Add a " + d.name + " widget", "grid", ()=>{ const sz = TILE_WIDGET_SIZE[type] || [280, 240], at = spotFor(sz[0], sz[1]), w = addTileWidget(type, at[0], at[1]); if(w && (type === "countdown" || type === "headlines")) openTileWidgetSettings(w, window.innerWidth - 260, 120); }, "widget " + d.desc); });
+  APP_WIDGETS.forEach(d=>{ act("Add a " + d.name + " widget", "grid", ()=>{ const at = spotFor(d.size[0], d.size[1]), w = addTileWidget(d.type, at[0], at[1]); if(w && d.setup) openTileWidgetSettings(w, window.innerWidth - 260, 120); }, "widget app " + d.app + " " + d.group); });
   act(state.hideIcons ? "Show icons" : "Hide icons", state.hideIcons ? "view" : "eyeOff", ()=> toggleHideIcons(), "toggle clean desktop");
   if(canAdvanceWallpaper()) act("Next background", "wallpaper", ()=> advanceWallpaper(), "wallpaper change picture");
   if(canUndo()) act("Undo", "reset", ()=> undoLast(), "revert last change", "Ctrl+Z");

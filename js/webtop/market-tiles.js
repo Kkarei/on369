@@ -147,6 +147,13 @@ function tvConfig(p){
   const base = { colorTheme: dark ? "dark" : "light", isTransparent: p.theme !== "dark" && p.theme !== "light", locale: "en", width: "100%", height: "100%" };
   if(p.mode === "tape") return { script:"ticker-tape", cfg: Object.assign(base, { showSymbolLogo:true, displayMode:"adaptive", height:undefined,
     symbols: [].concat(...TV_QUOTE_GROUPS.slice(0, 4).map(g=> g.symbols.slice(0, 3))).map(([proName, title])=> ({ proName, title })) }) };
+  const tvSym = safeTvSymbol(p.custom) || safeTvSymbol(p.symbol) || "OANDA:XAUUSD";
+  if(p.mode === "calendar") return { script:"events", cfg: Object.assign(base, { importanceFilter:"-1,0,1", countryFilter:"us,eu,gb,jp,au,ca,ch,cn,za,ke" }) };
+  if(p.mode === "heatmap") return { script:"stock-heatmap", cfg: Object.assign(base, { exchanges:[], dataSource:"SPX500", grouping:"sector", blockSize:"market_cap_basic", blockColor:"change", symbolUrl:"", hasTopBar:false, isDataSetEnabled:false, isZoomEnabled:true, hasSymbolTooltip:true, isMonoSize:false }) };
+  if(p.mode === "cryptoheat") return { script:"crypto-coins-heatmap", cfg: Object.assign(base, { dataSource:"Crypto", blockSize:"market_cap_calc", blockColor:"24h_close_change|5", symbolUrl:"", hasTopBar:false, isDataSetEnabled:false, isZoomEnabled:true, hasSymbolTooltip:true, isMonoSize:false }) };
+  if(p.mode === "forexrates") return { script:"forex-cross-rates", cfg: Object.assign(base, { currencies:["EUR", "USD", "JPY", "GBP", "CHF", "AUD", "CAD", "NZD"] }) };
+  if(p.mode === "analysis") return { script:"technical-analysis", cfg: Object.assign(base, { interval:"1h", symbol: tvSym, showIntervalTabs:true, displayMode:"single" }) };
+  if(p.mode === "stories") return { script:"timeline", cfg: Object.assign(base, { feedMode:"market", market:"stock", displayMode:"regular" }) };
   if(p.mode === "chart") return { script:"mini-symbol-overview", cfg: Object.assign(base, { symbol: safeTvSymbol(p.custom) || safeTvSymbol(p.symbol) || "OANDA:XAUUSD", dateRange:"1M", autosize:true, largeChartUrl:"", chartOnly:false }) };
   return { script:"market-quotes", cfg: Object.assign(base, { showSymbolLogo:true, symbolsGroups: TV_QUOTE_GROUPS.map(g=> ({ name:g.name, symbols: g.symbols.map(([name, displayName])=> ({ name, displayName })) })) }) };
 }
@@ -223,5 +230,5 @@ TILE_RENDER.markets = renderMarketsTile;
 TILE_RENDER.tvchart = renderTvchartTile;
 TILE_FIELDS.markets = [{ k:"title", t:"text", l:"Title", max:30 }, { k:"group", t:"select", l:"Show", opts:()=> MARKET_GROUPS },
                        { k:"count", t:"select", l:"How many", opts:()=> [[3, "3"], [4, "4"], [6, "6"], [8, "8"]] }];
-TILE_FIELDS.tvchart = [{ k:"theme", t:"select", l:"Colours", opts:()=> [["auto", "Match on369"], ["dark", "Dark"], ["light", "Light"]] }, { k:"mode", t:"select", l:"Show", opts:()=> [["quotes", "Prices table (indices, commodities, forex, crypto, stocks)"], ["chart", "One chart"], ["tape", "Ticker strip"]] },
+TILE_FIELDS.tvchart = [{ k:"theme", t:"select", l:"Colours", opts:()=> [["auto", "Match on369"], ["dark", "Dark"], ["light", "Light"]] }, { k:"mode", t:"select", l:"Show", opts:()=> [["quotes", "Prices table (indices, commodities, forex, crypto, stocks)"], ["chart", "One chart"], ["tape", "Ticker strip"], ["calendar", "Economic calendar"], ["heatmap", "Stock heatmap (S&P 500)"], ["cryptoheat", "Crypto heatmap"], ["forexrates", "Forex cross rates"], ["analysis", "Technical analysis (uses Chart of)"], ["stories", "Top stories"]] },
                        { k:"symbol", t:"select", l:"Chart of", opts:()=> TV_SYMBOLS }, { k:"custom", t:"text", l:"Or any TradingView symbol (e.g. NASDAQ:AMD)", max:30 }];
