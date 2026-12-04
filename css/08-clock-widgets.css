@@ -13,12 +13,13 @@
 .widget-pop select{ border:1px solid var(--border-strong); background:var(--bg-0); color:var(--text-primary); border-radius:8px; padding:7px 9px; font-size: calc(13px * var(--fs, 1)); font-family:inherit; }
 .wp-cap{ font-weight:600; margin-bottom:5px; }
 
-/* poster (digital) */
+/* poster (digital): big hours:minutes, the weekday in script just under it, the date along the bottom */
 .clk-poster > *{ position:absolute; white-space:nowrap; }
-.p-day{ left:50%; top:1cqh; transform:translateX(-46%) scaleX(.72); font:700 min(78cqh,120cqw)/1 Impact,"Bebas Neue","Oswald","Arial Narrow","Roboto Condensed",sans-serif; letter-spacing:-.02em; text-shadow:0 4px 24px rgba(0,0,0,.35); }
-.p-month{ left:4cqw; top:7cqh; writing-mode:vertical-rl; transform:rotate(180deg); font-size:min(6cqw,3.6cqh); letter-spacing:.35em; font-weight:500; opacity:.85; }
-.p-week{ left:50%; top:50cqh; transform:translateX(-50%) rotate(-8deg); font:italic 400 min(20cqw,10cqh)/1 "Segoe Script","Snell Roundhand","Brush Script MT","Lucida Handwriting","Apple Chancery",cursive; color:var(--a); text-shadow:0 2px 14px rgba(0,0,0,.4); }
-.p-time{ left:0; right:0; bottom:4cqh; text-align:center; font-weight:800; font-size:min(15cqw,7.5cqh); }
+.p-time{ left:0; right:0; top:40cqh; transform:translateY(-60%); display:flex; justify-content:center; align-items:flex-start; gap:1.5cqw; line-height:1; }
+.p-hm{ font:700 min(32cqw,30cqh)/1 Impact,"Bebas Neue","Oswald","Arial Narrow","Roboto Condensed",sans-serif; letter-spacing:.01em; font-variant-numeric:tabular-nums; text-shadow:0 4px 24px rgba(0,0,0,.35); }
+.p-side{ display:flex; flex-direction:column; text-align:left; font-size:min(7.5cqw,5.5cqh); font-weight:700; color:var(--a); line-height:1.15; margin-top:.3em; }
+.p-week{ left:50%; bottom:15cqh; transform:translateX(-50%) rotate(-6deg); font:italic 400 min(20cqw,10cqh)/1 "Segoe Script","Snell Roundhand","Brush Script MT","Lucida Handwriting","Apple Chancery",cursive; color:var(--a); text-shadow:0 2px 14px rgba(0,0,0,.4); }
+.p-date{ left:0; right:0; bottom:5cqh; text-align:center; font-size:min(6cqw,3.4cqh); letter-spacing:.18em; font-weight:500; opacity:.9; }
 
 /* big digits (digital) */
 .clk-digital{ flex-direction:column; gap:1cqh; }

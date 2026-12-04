@@ -33,7 +33,7 @@ function clockParts(date, tzOverride){
   const nm = (o)=> date.toLocaleDateString([], { timeZone: tz, ...o });
   return { h, m, s, day: Number(map.day), use12, ampm: h < 12 ? "AM" : "PM",
     hm: use12 ? `${h % 12 || 12}:${pad2(m)}` : `${pad2(h)}:${pad2(m)}`,
-    weekday: nm({ weekday:"long" }), weekdayShort: nm({ weekday:"short" }), month: nm({ month:"long" }),
+    weekday: nm({ weekday:"long" }), weekdayShort: nm({ weekday:"short" }), month: nm({ month:"long" }), year: nm({ year:"numeric" }),
     dateText: formatDateWithPreset(date, state.dateFormat, tz) };
 }
 function setAngle(el, deg){            // hands only animate forward; wrapping past 360 snaps back
@@ -43,13 +43,15 @@ function setAngle(el, deg){            // hands only animate forward; wrapping p
 }
 const show = (el, on)=>{ if(el) el.style.display = on ? "" : "none"; };
 
+// Poster: the time in big numbers (hours:minutes), the weekday in script just under it, and the date along the bottom.
 function buildPosterClock(root, w){
-  root.innerHTML = `<div class="clk clk-poster"><div class="p-month clk-date"></div><div class="p-day clk-date"></div><div class="p-week clk-date"></div><div class="p-time"></div></div>`;
-  const q = (c)=> root.querySelector(c), mo = q(".p-month"), dy = q(".p-day"), wk = q(".p-week"), tm = q(".p-time");
+  root.innerHTML = `<div class="clk clk-poster"><div class="p-time"><span class="p-hm"></span><span class="p-side"><span class="p-s"></span><span class="p-ap"></span></span></div><div class="p-week clk-date"></div><div class="p-date clk-date"></div></div>`;
+  const q = (c)=> root.querySelector(c), hm = q(".p-hm"), side = q(".p-side"), sec = q(".p-s"), ap = q(".p-ap"), wk = q(".p-week"), dt = q(".p-date");
   return (p)=>{
-    mo.textContent = p.month.toUpperCase(); dy.textContent = pad2(p.day); wk.textContent = p.weekday;
-    tm.textContent = p.hm + (w.showSeconds ? ":" + pad2(p.s) : "") + (p.use12 ? p.ampm : "");
-    [mo, dy, wk].forEach(e=> show(e, w.showDate));
+    hm.textContent = p.hm; sec.textContent = w.showSeconds ? pad2(p.s) : ""; ap.textContent = p.use12 ? p.ampm : "";
+    show(side, !!(w.showSeconds || p.use12));
+    wk.textContent = p.weekday; dt.textContent = `${p.month.toUpperCase()} ${pad2(p.day)}, ${p.year}`;
+    [wk, dt].forEach(e=> show(e, w.showDate));
   };
 }
 function buildDigitalClock(root, w){
