@@ -13,15 +13,16 @@
 <meta name="apple-mobile-web-app-title" content="on369">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<link rel="stylesheet" href="css/01-base-and-themes.css?v=40">
-<link rel="stylesheet" href="css/02-topbar-search.css?v=40">
-<link rel="stylesheet" href="css/03-settings.css?v=40">
-<link rel="stylesheet" href="css/04-webtop-icons.css?v=40">
-<link rel="stylesheet" href="css/05-windows-pickers.css?v=40">
-<link rel="stylesheet" href="css/06-apps-widgets.css?v=40">
-<link rel="stylesheet" href="css/07-modals-folders-overrides.css?v=40">
-<link rel="stylesheet" href="css/08-clock-widgets.css?v=40">
-<link rel="stylesheet" href="css/09-boards-webtops.css?v=40">
+<link rel="stylesheet" href="css/01-base-and-themes.css?v=42">
+<link rel="stylesheet" href="css/02-topbar-search.css?v=42">
+<link rel="stylesheet" href="css/03-settings.css?v=42">
+<link rel="stylesheet" href="css/04-webtop-icons.css?v=42">
+<link rel="stylesheet" href="css/05-windows-pickers.css?v=42">
+<link rel="stylesheet" href="css/06-apps-widgets.css?v=42">
+<link rel="stylesheet" href="css/07-modals-folders-overrides.css?v=42">
+<link rel="stylesheet" href="css/08-clock-widgets.css?v=42">
+<link rel="stylesheet" href="css/09-boards-webtops.css?v=42">
+<link rel="stylesheet" href="css/10-theme-styles.css?v=42">
 </head>
 <body>
 
@@ -106,6 +107,13 @@
     <button type="button" role="tab" class="stab" data-tab="more" aria-selected="false">More</button>
   </div>
   <div class="spane" role="tabpanel" data-pane="look">
+  <div class="pop-label">Dark mode</div>
+  <div class="mode-seg" id="modeSeg" role="radiogroup" aria-label="Light or dark">
+    <button type="button" role="radio" data-mode="light" aria-checked="false">☀ Light</button>
+    <button type="button" role="radio" data-mode="auto" aria-checked="false">Auto</button>
+    <button type="button" role="radio" data-mode="dark" aria-checked="false">☾ Dark</button>
+  </div>
+  <div class="row-sub" id="modeNote">Every theme has a light and a dark look.</div>
   <div class="pop-label">Scenes</div>
   <div class="scene-list" id="sceneList"></div>
   <div class="scene-save">
@@ -114,6 +122,7 @@
   </div>
   <div class="row-sub">A scene remembers your theme, wallpaper, font, sizes and which webtop you are on. Click one to switch. Saving with an existing name updates that scene. Right-click the background for a quick menu.</div>
   <div class="pop-label">Theme</div>
+  <div class="row-sub">A theme changes the colours, the roundness, the icon style and sometimes the font. Your own font choice below always wins.</div>
   <div class="theme-grid" id="themeGrid"></div>
   <div class="pop-label">Font</div>
   <select id="fontSelect" class="set-select" aria-label="Font"></select>
@@ -248,6 +257,17 @@
   <div class="settings-row ext-promo" id="extPromo" hidden>
     <div class="row-text"><div class="row-label">Browser extension</div><div class="row-sub">on369 on every new tab, and add the page you're on in one click.</div><div class="row-sub ext-promo-links" id="extPromoLinks"></div></div>
   </div>
+  <details class="credits" id="creditsBox">
+    <summary>Credits</summary>
+    <ul>
+      <li><b>Icons and symbols:</b> drawn for on369.</li>
+      <li><b>Emoji</b> (Sakura theme): your device's own emoji font. Nothing is downloaded.</li>
+      <li><b>Website icons:</b> each site's own icon, fetched through the DuckDuckGo and Google icon services.</li>
+      <li><b>Fonts:</b> Google Fonts and Fontshare, loaded only when you pick one (open licences such as SIL OFL).</li>
+      <li><b>Widgets:</b> TradingView, CoinGecko, Frankfurter (European Central Bank rates), Binance, Wikipedia (text under CC BY-SA), GitHub, DEV, Lichess, Chess.com, and PhET simulations (University of Colorado Boulder, CC BY 4.0).</li>
+      <li>Free icon and emoji sets you can add later, with their licences, are listed in CREDITS.md.</li>
+    </ul>
+  </details>
   <button type="button" class="btn-action" id="replayGuideBtn">Replay the Getting Started guide</button>
   <button type="button" class="btn-reset" id="resetDefaultsBtn">Reset to defaults</button>
   </div>
@@ -419,77 +439,78 @@
     </div>
   </div>
 </div>
-<script src="js/core/config.js?v=40"></script>
-<script src="js/core/event-bus.js?v=40"></script>
-<script src="js/core/app-manager.js?v=40"></script>
-<script src="js/models/items.js?v=40"></script>
-<script src="js/data/store.js?v=40"></script>
-<script src="js/data/app-catalog.js?v=40"></script>
-<script src="js/state/state.js?v=40"></script>
-<script src="js/state/persistence.js?v=40"></script>
-<script src="js/state/undo.js?v=40"></script>
-<script src="js/state/bootstrap.js?v=40"></script>
-<script src="js/ui/dom-refs.js?v=40"></script>
-<script src="js/ui/fonts.js?v=40"></script>
-<script src="js/ui/appearance.js?v=40"></script>
-<script src="js/services/media-store.js?v=40"></script>
-<script src="js/ui/wallpapers.js?v=40"></script>
-<script src="js/ui/clock-calendar.js?v=40"></script>
-<script src="js/ui/glyphs.js?v=40"></script>
-<script src="js/webtop/grid.js?v=40"></script>
-<script src="js/services/web-app-enrichment.js?v=40"></script>
-<script src="js/webtop/render.js?v=40"></script>
-<script src="js/webtop/widgets.js?v=40"></script>
-<script src="js/webtop/clock-widgets.js?v=40"></script>
-<script src="js/webtop/recents-widget.js?v=40"></script>
-<script src="js/webtop/tile-widgets.js?v=40"></script>
-<script src="js/webtop/private-webtops.js?v=40"></script>
-<script src="js/webtop/webtops.js?v=40"></script>
-<script src="js/webtop/boards.js?v=40"></script>
-<script src="js/webtop/market-tiles.js?v=40"></script>
-<script src="js/webtop/app-widgets.js?v=40"></script>
-<script src="js/webtop/selection.js?v=40"></script>
-<script src="js/webtop/clipboard.js?v=40"></script>
-<script src="js/webtop/move-to-folder.js?v=40"></script>
-<script src="js/webtop/icon-events.js?v=40"></script>
-<script src="js/webtop/delete.js?v=40"></script>
-<script src="js/webtop/rubber-band.js?v=40"></script>
-<script src="js/webtop/context-menus.js?v=40"></script>
-<script src="js/ui/confirm-dialog.js?v=40"></script>
-<script src="js/ui/banners.js?v=40"></script>
-<script src="js/ui/popups.js?v=40"></script>
-<script src="js/ui/user-note.js?v=40"></script>
-<script src="js/ui/webapp-picker.js?v=40"></script>
-<script src="js/ui/modals.js?v=40"></script>
-<script src="js/services/clipboard-url.js?v=40"></script>
-<script src="js/services/extension-promo.js?v=40"></script>
-<script src="js/services/tab-groups.js?v=40"></script>
-<script src="js/services/weather.js?v=40"></script>
-<script src="js/windows/window-manager.js?v=40"></script>
-<script src="js/ui/app-picker.js?v=40"></script>
-<script src="js/ui/command-palette.js?v=40"></script>
-<script src="js/ui/scenes.js?v=40"></script>
-<script src="js/services/bookmark-import.js?v=40"></script>
-<script src="js/services/bookmark-export.js?v=40"></script>
-<script src="js/apps/calculator.js?v=40"></script>
-<script src="js/apps/notes.js?v=40"></script>
-<script src="js/apps/todo.js?v=40"></script>
-<script src="js/apps/clock.js?v=40"></script>
-<script src="js/apps/calendar.js?v=40"></script>
-<script src="js/apps/link-checker.js?v=40"></script>
-<script src="js/apps/getting-started.js?v=40"></script>
-<script src="js/ui/search-bar.js?v=40"></script>
-<script src="js/ui/touch-long-press.js?v=40"></script>
-<script src="js/services/backup-crypto.js?v=40"></script>
-<script src="js/services/cloud-backup.js?v=40"></script>
-<script src="js/services/community-apps.js?v=40"></script>
-<script src="js/services/file-backup.js?v=40"></script>
-<script src="js/services/backup-reminder.js?v=40"></script>
-<script src="js/services/share-target.js?v=40"></script>
-<script src="js/services/usage.js?v=40"></script>
-<script src="js/services/markdown.js?v=40"></script>
-<script src="js/services/reminders.js?v=40"></script>
-<script src="js/main.js?v=40"></script>
+<script src="js/core/config.js?v=42"></script>
+<script src="js/core/event-bus.js?v=42"></script>
+<script src="js/core/app-manager.js?v=42"></script>
+<script src="js/models/items.js?v=42"></script>
+<script src="js/data/store.js?v=42"></script>
+<script src="js/data/app-catalog.js?v=42"></script>
+<script src="js/state/state.js?v=42"></script>
+<script src="js/state/persistence.js?v=42"></script>
+<script src="js/state/undo.js?v=42"></script>
+<script src="js/state/bootstrap.js?v=42"></script>
+<script src="js/ui/dom-refs.js?v=42"></script>
+<script src="js/ui/fonts.js?v=42"></script>
+<script src="js/ui/themes.js?v=42"></script>
+<script src="js/ui/appearance.js?v=42"></script>
+<script src="js/services/media-store.js?v=42"></script>
+<script src="js/ui/wallpapers.js?v=42"></script>
+<script src="js/ui/clock-calendar.js?v=42"></script>
+<script src="js/ui/glyphs.js?v=42"></script>
+<script src="js/webtop/grid.js?v=42"></script>
+<script src="js/services/web-app-enrichment.js?v=42"></script>
+<script src="js/webtop/render.js?v=42"></script>
+<script src="js/webtop/widgets.js?v=42"></script>
+<script src="js/webtop/clock-widgets.js?v=42"></script>
+<script src="js/webtop/recents-widget.js?v=42"></script>
+<script src="js/webtop/tile-widgets.js?v=42"></script>
+<script src="js/webtop/private-webtops.js?v=42"></script>
+<script src="js/webtop/webtops.js?v=42"></script>
+<script src="js/webtop/boards.js?v=42"></script>
+<script src="js/webtop/market-tiles.js?v=42"></script>
+<script src="js/webtop/app-widgets.js?v=42"></script>
+<script src="js/webtop/selection.js?v=42"></script>
+<script src="js/webtop/clipboard.js?v=42"></script>
+<script src="js/webtop/move-to-folder.js?v=42"></script>
+<script src="js/webtop/icon-events.js?v=42"></script>
+<script src="js/webtop/delete.js?v=42"></script>
+<script src="js/webtop/rubber-band.js?v=42"></script>
+<script src="js/webtop/context-menus.js?v=42"></script>
+<script src="js/ui/confirm-dialog.js?v=42"></script>
+<script src="js/ui/banners.js?v=42"></script>
+<script src="js/ui/popups.js?v=42"></script>
+<script src="js/ui/user-note.js?v=42"></script>
+<script src="js/ui/webapp-picker.js?v=42"></script>
+<script src="js/ui/modals.js?v=42"></script>
+<script src="js/services/clipboard-url.js?v=42"></script>
+<script src="js/services/extension-promo.js?v=42"></script>
+<script src="js/services/tab-groups.js?v=42"></script>
+<script src="js/services/weather.js?v=42"></script>
+<script src="js/windows/window-manager.js?v=42"></script>
+<script src="js/ui/app-picker.js?v=42"></script>
+<script src="js/ui/command-palette.js?v=42"></script>
+<script src="js/ui/scenes.js?v=42"></script>
+<script src="js/services/bookmark-import.js?v=42"></script>
+<script src="js/services/bookmark-export.js?v=42"></script>
+<script src="js/apps/calculator.js?v=42"></script>
+<script src="js/apps/notes.js?v=42"></script>
+<script src="js/apps/todo.js?v=42"></script>
+<script src="js/apps/clock.js?v=42"></script>
+<script src="js/apps/calendar.js?v=42"></script>
+<script src="js/apps/link-checker.js?v=42"></script>
+<script src="js/apps/getting-started.js?v=42"></script>
+<script src="js/ui/search-bar.js?v=42"></script>
+<script src="js/ui/touch-long-press.js?v=42"></script>
+<script src="js/services/backup-crypto.js?v=42"></script>
+<script src="js/services/cloud-backup.js?v=42"></script>
+<script src="js/services/community-apps.js?v=42"></script>
+<script src="js/services/file-backup.js?v=42"></script>
+<script src="js/services/backup-reminder.js?v=42"></script>
+<script src="js/services/share-target.js?v=42"></script>
+<script src="js/services/usage.js?v=42"></script>
+<script src="js/services/markdown.js?v=42"></script>
+<script src="js/services/reminders.js?v=42"></script>
+<script src="js/main.js?v=42"></script>
 <script>
   // Offline support + installability (see sw.js). Skipped on file:// where service workers can't run.
   if("serviceWorker" in navigator && location.protocol !== "file:"){

@@ -43,17 +43,26 @@ function domainLabel(url){
 }
 
 
+// Emoji icon style (the Sakura theme): on369's own icons are drawn as emoji. Real website icons are left alone.
+// The emoji come from your device's own emoji font, so nothing is downloaded.
+const THEME_EMOJI = { folder:"\u{1F4C1}", group:"\u{1F5C2}\uFE0F", link:"\u{1F517}", calculator:"\u{1F9EE}", todo:"\u2705", notes:"\u{1F4DD}", clock:"\u{1F552}", calendar:"\u{1F4C5}",
+  "getting-started":"\u{1F9ED}", cloud:"\u2601\uFE0F", backup:"\u{1F4BE}", discover:"\u{1F9ED}", linkcheck:"\u{1F50E}" };
+function glyphInner(key, svg){
+  const e = document.documentElement.getAttribute("data-icons") === "emoji" && THEME_EMOJI[key];
+  return e ? `<span class="emoji-glyph">${e}</span>` : svg;
+}
+
 // Builds a chained onerror fallback across N image URLs, ending in the
 // generated SVG glyph if all of them fail. Generalizes what was previously
 // hand-written twice (bookmarks, and now webapps) into one place.
 function pictorialGlyphHTML(color, tierUrls){
-  const fallback = linkSVG(color);
+  const fallback = glyphInner("link", linkSVG(color));
   if(tierUrls.length === 0){
-    return `<div class="glyph-wrap"><div class="icon-glyph" style="border-color:${color}55">${fallback}</div></div>`;
+    return `<div class="glyph-wrap"><div class="icon-glyph" style="--ic:${color};border-color:${color}55">${fallback}</div></div>`;
   }
   // No inline JS: remaining tiers ride along as an escaped data attribute and the
   // delegated error handler below walks them, so URLs are never parsed as code.
-  return `<div class="glyph-wrap"><div class="icon-glyph" style="border-color:${color}55"><img src="${escapeHtmlAttr(tierUrls[0])}" alt="" data-tiers="${escapeHtmlAttr(JSON.stringify(tierUrls.slice(1)))}" data-fb-color="${escapeHtmlAttr(color)}"></div></div>`;
+  return `<div class="glyph-wrap"><div class="icon-glyph" style="--ic:${color};border-color:${color}55"><img src="${escapeHtmlAttr(tierUrls[0])}" alt="" data-tiers="${escapeHtmlAttr(JSON.stringify(tierUrls.slice(1)))}" data-fb-color="${escapeHtmlAttr(color)}"></div></div>`;
 }
 
 // An icon the person picked themselves (an emoji or an uploaded picture), stored in item.metadata.customIcon.
@@ -62,10 +71,10 @@ function customGlyphHTML(item, ci){
   const badge = item.type === "folder" && childrenOf(item.id).length > 0
     ? `<span class="count-badge">${childrenOf(item.id).length > 99 ? "99+" : childrenOf(item.id).length}</span>` : "";
   if(ci.kind === "image" && /^data:image\//i.test(ci.value)){
-    return `<div class="glyph-wrap"><div class="icon-glyph has-img" style="border-color:${color}55"><img class="custom-img" src="${escapeHtmlAttr(ci.value)}" alt="" draggable="false"></div>${badge}</div>`;
+    return `<div class="glyph-wrap"><div class="icon-glyph has-img" style="--ic:${color};border-color:${color}55"><img class="custom-img" src="${escapeHtmlAttr(ci.value)}" alt="" draggable="false"></div>${badge}</div>`;
   }
   const multi = Array.from(ci.value).length > 1 ? " multi" : "";
-  return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${color}22;border-color:${color}55"><span class="emoji-glyph${multi}">${escapeHtml(ci.value)}</span></div>${badge}</div>`;
+  return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${color}22;--ic:${color};border-color:${color}55"><span class="emoji-glyph${multi}">${escapeHtml(ci.value)}</span></div>${badge}</div>`;
 }
 
 function glyphFor(item){
@@ -75,12 +84,12 @@ function glyphFor(item){
   if(item.type === "folder"){
     const count = childrenOf(item.id).length;
     const badge = count > 0 ? `<span class="count-badge">${count > 99 ? "99+" : count}</span>` : "";
-    return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${item.color}22;border-color:${item.color}55">${folderSVG(item.color)}</div>${badge}</div>`;
+    return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${item.color}22;--ic:${item.color};border-color:${item.color}55">${glyphInner("folder", folderSVG(item.color))}</div>${badge}</div>`;
   }
   if(item.type === "app"){
     const app = AppManager.getMetadata(item.appId);
     const svg = app ? app.icon(item.color) : linkSVG(item.color);
-    return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${item.color}1a;border-color:${item.color}55">${svg}</div></div>`;
+    return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${item.color}1a;--ic:${item.color};border-color:${item.color}55">${glyphInner(item.appId, svg)}</div></div>`;
   }
   if(item.type === "webapp"){
     const domain = faviconDomain(item.url);
@@ -130,6 +139,7 @@ const MENU_ICON_PATHS = {
   back: `<path d="M19 12H5"></path><path d="m11 18-6-6 6-6"></path>`,
   openLink: `<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path>`,
   rename: `<path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>`,
+  settings: `<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle>`,
   editUrl: `<path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><path d="M8 12h8"></path>`,
   copy: `<rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>`,
   move: `<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"></path><path d="M8 13l3 3 3-3"></path><path d="M11 16v-5"></path>`,

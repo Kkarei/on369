@@ -18,6 +18,7 @@ function normalizeScenes(list){
       id: s.id.slice(0, 20),
       name: String(s.name || "Scene").trim().slice(0, 24) || "Scene",
       theme: THEMES.some(t=> t.id === s.theme) ? s.theme : "verdant",
+      colorMode: ["light", "dark", "auto"].includes(s.colorMode) ? s.colorMode : null,
       wallpaper: typeof s.wallpaper === "string" ? s.wallpaper.slice(0, 200) : "dots",
       wallpaperFit: typeof s.wallpaperFit === "string" && WALLPAPER_FIT_CSS[s.wallpaperFit] ? s.wallpaperFit : "fill",
       fontFamily: fontChoice(s.fontFamily).id,
@@ -35,7 +36,7 @@ const sceneThemeOf = (sc)=> THEMES.find(t=> t.id === sc.theme) || THEMES[0];
 
 // The scene's look compared with what is showing right now (used to mark the current scene).
 function sceneMatches(sc){
-  return sc.theme === state.theme && sc.wallpaper === state.wallpaper && sc.fontFamily === state.fontFamily
+  return sc.theme === state.theme && (sc.colorMode || null) === (state.colorMode || null) && sc.wallpaper === state.wallpaper && sc.fontFamily === state.fontFamily
     && Math.abs(sc.fontScale - (state.fontScale || 1)) < 0.001 && Math.abs(sc.iconScale - (state.iconScale || 1)) < 0.001
     && sc.hideIcons === !!state.hideIcons && (!sc.webtop || sc.webtop === state.activeWebtop || !state.webtops.some(w=> w.id === sc.webtop));
 }
@@ -44,7 +45,7 @@ function sceneMatches(sc){
 function sceneSaveCurrent(name){
   const nm = String(name || "").trim().slice(0, 24);
   if(!nm){ statusEl.textContent = "Give the scene a name first"; return false; }
-  const look = { theme: state.theme, wallpaper: state.wallpaper, wallpaperFit: state.wallpaperFit, fontFamily: state.fontFamily,
+  const look = { theme: state.theme, colorMode: state.colorMode || null, wallpaper: state.wallpaper, wallpaperFit: state.wallpaperFit, fontFamily: state.fontFamily,
     fontScale: state.fontScale || 1, iconScale: state.iconScale || 1, hideIcons: !!state.hideIcons, webtop: state.activeWebtop };
   const old = state.scenes.find(s=> s.name.toLowerCase() === nm.toLowerCase());
   if(old){ Object.assign(old, look, { name: nm }); }
@@ -63,7 +64,7 @@ function sceneApply(id){
   // Switch webtop first (it brings its own wallpaper along), then put the saved look on top.
   // A private webtop is never opened from here: that would skip its PIN, so only the look is applied.
   if(sc.webtop && sc.webtop !== state.activeWebtop && state.webtops.some(w=> w.id === sc.webtop) && !webtopNeedsUnlock(sc.webtop)) switchWebtop(sc.webtop);
-  state.theme = sc.theme; state.wallpaper = sc.wallpaper; state.wallpaperFit = sc.wallpaperFit;
+  state.theme = sc.theme; state.colorMode = sc.colorMode || null; state.wallpaper = sc.wallpaper; state.wallpaperFit = sc.wallpaperFit;
   state.fontFamily = sc.fontFamily; state.fontScale = sc.fontScale; state.iconScale = sc.iconScale; state.hideIcons = sc.hideIcons;
   applyAppearance(); applyHideIcons(); applyIconScale(); updateIconSizeReadout();
   render(); renderScenesList();
@@ -99,10 +100,10 @@ function renderScenesList(){
     box.appendChild(d); return;
   }
   state.scenes.forEach(sc=>{
-    const th = sceneThemeOf(sc), on = sceneMatches(sc);
+    const th = sceneThemeOf(sc), on = sceneMatches(sc), pal = themePalette(th, sc.colorMode === "light" || sc.colorMode === "dark" ? sc.colorMode : th.native);
     const wrap = document.createElement("div"); wrap.className = "scene-chip" + (on ? " active" : ""); wrap.dataset.id = sc.id;
     const go = document.createElement("button"); go.type = "button"; go.className = "scene-go"; go.setAttribute("aria-pressed", String(on));
-    const sw = document.createElement("span"); sw.className = "scene-sw"; sw.style.background = `linear-gradient(135deg, ${th.bg}, ${th.bg2})`; sw.style.borderColor = th.accent;
+    const sw = document.createElement("span"); sw.className = "scene-sw"; sw.style.background = `linear-gradient(135deg, ${pal.bg0}, ${pal.sw2})`; sw.style.borderColor = pal.accent;
     const nm = document.createElement("span"); nm.className = "scene-name"; nm.textContent = sc.name;
     go.append(sw, nm); go.addEventListener("click", ()=> sceneApply(sc.id));
     const x = document.createElement("button"); x.type = "button"; x.className = "scene-x"; x.textContent = "\u00d7";

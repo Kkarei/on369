@@ -178,8 +178,8 @@
   .confirm-title span{ color: #f5b942; font-size: calc(20px * var(--fs, 1)); }
 
   /* dropdown lists: tell the browser which theme we're in, and give every option a readable background */
-  html[data-theme="daylight"]{ color-scheme: light; }
-  html:not([data-theme="daylight"]){ color-scheme: dark; }
+  html[data-mode="light"]{ color-scheme: light; }
+  html:not([data-mode="light"]){ color-scheme: dark; }
   select option, select optgroup{ background-color: var(--bg-1); color: var(--text-primary); }
 
   /* URL field with a Paste button, and the "filled from clipboard" note */

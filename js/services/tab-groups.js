@@ -32,7 +32,7 @@ const extensionPresent = ()=> document.documentElement.getAttribute("data-on369-
 const TAB_GROUP_SVG = (c)=> `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="8" width="18" height="12" rx="2"></rect><path d="M3 8h6l1.5-3H17l1 3"></path><path d="M7 13h10"></path></svg>`;
 function tabGroupGlyphHTML(item){
   const n = tabGroupOf(item).length;
-  return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${item.color}22;border-color:${item.color}55">${TAB_GROUP_SVG(item.color)}</div><span class="count-badge">${n}</span></div>`;
+  return `<div class="glyph-wrap"><div class="icon-glyph" style="background:${item.color}22;--ic:${item.color};border-color:${item.color}55">${glyphInner("group", TAB_GROUP_SVG(item.color))}</div><span class="count-badge">${n}</span></div>`;
 }
 
 /* ---------- opening ---------- */

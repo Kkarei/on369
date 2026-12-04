@@ -99,8 +99,10 @@ function cmdkBuildEntries(){
   act("Save current look as a scene…", "export", sceneAskAndSave, "scene look theme wallpaper remember");
 
   // Themes
-  THEMES.forEach(t=> add({ group: "Themes", title: "Theme: " + t.name, sub: state.theme === t.id ? "Current theme" : "Theme", keywords: "colours colors appearance dark light", icon: "view", weight: -5,
-    run: ()=>{ state.theme = t.id; applyAppearance(); save(); } }));
+  THEMES.forEach(t=> add({ group: "Themes", title: "Theme: " + t.name, sub: state.theme === t.id ? "Current theme" : "Theme", keywords: "colours colors appearance dark light style icons " + (t.hint || ""), icon: "view", weight: -5,
+    run: ()=> setThemeId(t.id) }));
+  act(effectiveMode() === "dark" ? "Switch to light mode" : "Switch to dark mode", "view", toggleDarkMode, "dark mode light mode night day theme toggle");
+  act("Dark mode: follow my device (Auto)", "view", ()=> setColorMode("auto"), "dark mode auto system device automatic");
 
   return out;
 }

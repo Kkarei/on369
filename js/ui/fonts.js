@@ -48,7 +48,7 @@ function fontSourceUrl(f){
 
 // Puts the chosen font and size on the page. Safe to call any time (and with unknown ids from an old backup).
 function applyFont(){
-  const f = fontChoice(state.fontFamily), root = document.documentElement;
+  const f = fontChoice(state.fontFamily === "default" && typeof themeFontId === "function" && themeFontId() ? themeFontId() : state.fontFamily), root = document.documentElement;
   const url = fontSourceUrl(f);
   if(url && !document.getElementById("fontLink-" + f.id)){
     const link = document.createElement("link");
@@ -61,7 +61,7 @@ function applyFont(){
   root.style.setProperty("--fs", String(s));
   root.dataset.font = f.id;
   const sel = document.getElementById("fontSelect"), rd = document.getElementById("fontSizeReadout"), rg = document.getElementById("fontSizeRange"), pv = document.getElementById("fontPreview");
-  if(sel) sel.value = f.id;
+  if(sel) sel.value = fontChoice(state.fontFamily).id;
   if(rd) rd.textContent = Math.round(s * 100) + "%";
   if(rg) rg.value = Math.round(s * 100);
   if(pv){ pv.style.fontFamily = f.stack; }

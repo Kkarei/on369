@@ -1,13 +1,7 @@
 "use strict";
 
 /* ============ THEME / WALLPAPER ============ */
-const THEMES = [
-  { id:"noctis",   name:"Noctis",   bg:"#0c0e13", bg2:"#1b2033", accent:"#7c9fff" },
-  { id:"daylight", name:"Daylight", bg:"#eef0f4", bg2:"#cfd6e8", accent:"#4f6fe0" },
-  { id:"dune",     name:"Dune",     bg:"#201a14", bg2:"#3a2c1c", accent:"#d4a054" },
-  { id:"graphite", name:"Graphite", bg:"#1b1e23", bg2:"#2c3038", accent:"#8fa0b8" },
-  { id:"verdant",  name:"Verdant",  bg:"#0f1a14", bg2:"#1c3226", accent:"#6cc499" }
-];
+// THEMES, light/dark mode and the icon styles live in themes.js.
 
 
 const themeGrid = document.getElementById("themeGrid");
@@ -68,7 +62,8 @@ const WALLPAPER_FIT_CSS = {
 function applyAppearance(){
   if(typeof applyFont === "function") applyFont();
   const prevBg = { img: webtop.style.backgroundImage, size: webtop.style.backgroundSize, pos: webtop.style.backgroundPosition, rep: webtop.style.backgroundRepeat };
-  document.documentElement.setAttribute("data-theme", state.theme);
+  document.documentElement.setAttribute("data-theme", themeById(state.theme).id);
+  applyThemeLook();                                  // light or dark, the theme's colours, corner roundness and icon style
   // Keep the browser/status-bar colour in step with the chosen theme.
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if(themeMeta){ const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim(); if(bg) themeMeta.setAttribute("content", bg); }
@@ -186,6 +181,7 @@ function toggleHideIcons(){
 function resetSettingsToDefaults(){
   const defaults = seedState();
   state.theme = defaults.theme;
+  state.colorMode = null;
   state.wallpaper = defaults.wallpaper;
   state.wallpaperFit = defaults.wallpaperFit;
   state.searchEngine = defaults.searchEngine;
@@ -240,14 +236,7 @@ function updateIconSizeReadout(){
 
 /* Runs once at startup (see main.js), in the original order. */
 function initUiAppearance(){
-  THEMES.forEach(t=>{
-    const card = document.createElement("div");
-    card.className = "theme-card";
-    card.dataset.theme = t.id;
-    card.innerHTML = `<div class="theme-swatch" style="background:linear-gradient(135deg, ${t.bg}, ${t.bg2})"><span class="dot" style="background:${t.accent}"></span></div><span class="theme-name">${t.name}</span>`;
-    card.addEventListener("click", ()=>{ state.theme = t.id; applyAppearance(); save(); });
-    themeGrid.appendChild(card);
-  });
+  // the theme cards are drawn by themes.js (renderThemeCards)
 
   document.getElementById("settingsBtn").addEventListener("click", (e)=>{
     e.stopPropagation();

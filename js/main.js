@@ -35,6 +35,7 @@ function initMain(){
 
 /* Boot: run every module's startup code in order. */
 initUiAppearance();
+initUiThemes();
 initUiWallpapers();
 initUiClockCalendar();
 initUiGlyphs();

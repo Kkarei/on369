@@ -1,0 +1,110 @@
+/* ============ THEME STYLES ============
+   The look of the app icons for each theme (the `icons` field in js/ui/themes.js, put on the page as data-icons),
+   and the Dark mode switch in Settings. The selectors start with [data-icons="..."] (not html[...]) so the little
+   previews on the theme cards can use the same rules. Each icon tile carries its own colour as --ic.
+   The original look ("tint") needs no rules. If a browser can't do color-mix(), the rule is skipped and the
+   original look stays. */
+
+/* glass (Aurora): round frosted tiles */
+[data-icons="glass"] .icon-glyph{
+  border-radius:50% !important; border:1px solid rgba(255,255,255,.30) !important;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--ic, var(--accent)) 46%, transparent), color-mix(in srgb, var(--ic, var(--accent)) 12%, transparent)) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.5); backdrop-filter:blur(10px) saturate(1.5);
+  box-shadow:0 8px 20px color-mix(in srgb, var(--ic, var(--accent)) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.40) !important;
+}
+
+/* solid (Ocean): a solid colour tile with a white symbol */
+[data-icons="solid"] .icon-glyph{
+  border-radius:30% !important; border-color:transparent !important; background:var(--ic, var(--accent)) !important;
+  box-shadow:0 6px 14px color-mix(in srgb, var(--ic, var(--accent)) 40%, transparent) !important;
+}
+/* gradient (Sunset): round tile, colour fading into the theme's second colour */
+[data-icons="gradient"] .icon-glyph{
+  border-radius:50% !important; border-color:transparent !important;
+  background:linear-gradient(135deg, var(--ic, var(--accent)), color-mix(in srgb, var(--ic, var(--accent)) 40%, var(--warm))) !important;
+  box-shadow:0 8px 18px color-mix(in srgb, var(--ic, var(--accent)) 35%, transparent) !important;
+}
+[data-icons="solid"] .icon-glyph svg, [data-icons="gradient"] .icon-glyph svg{ filter:brightness(0) invert(1); }
+[data-icons="solid"] .icon-glyph .letter, [data-icons="gradient"] .icon-glyph .letter{ color:#fff; }
+
+/* outline (Terminal): square, empty tile with a thin coloured line */
+[data-icons="outline"] .icon-glyph{
+  border-radius:4px !important; background:transparent !important; border:1.5px solid var(--ic, var(--accent)) !important; box-shadow:none !important;
+}
+[data-icons="outline"] .icon-glyph svg *{ stroke-width:1.4 !important; stroke-linecap:square !important; stroke-linejoin:miter !important; }
+
+/* ink (Paper): cream tile, ink line, hard paper shadow. The symbol is one ink colour. */
+[data-icons="ink"] .icon-glyph{
+  border-radius:10px !important; background:var(--bg-1) !important; border:1.5px solid var(--text-primary) !important;
+  box-shadow:3px 3px 0 var(--border-strong) !important;
+}
+[data-icons="ink"] .icon-glyph svg{ filter:grayscale(1) contrast(1.2) brightness(var(--ink-b, .4)); }
+
+/* neon (Neon): dark tile with a glowing ring */
+[data-icons="neon"] .icon-glyph{
+  border-radius:50% !important; background:rgba(0,0,0,.38) !important; border:1.5px solid var(--ic, var(--accent)) !important;
+  box-shadow:0 0 12px color-mix(in srgb, var(--ic, var(--accent)) 70%, transparent), inset 0 0 10px color-mix(in srgb, var(--ic, var(--accent)) 30%, transparent) !important;
+}
+[data-icons="neon"] .icon-glyph svg{ filter:drop-shadow(0 0 3px var(--ic, var(--accent))); }
+
+/* emoji (Sakura): a white sticker tile with an emoji on it */
+[data-icons="emoji"] .icon-glyph{
+  border-radius:32% !important; background:color-mix(in srgb, var(--ic, var(--accent)) 14%, #ffffff) !important; border:2px solid #ffffff !important;
+  box-shadow:0 6px 14px rgba(0,0,0,.16) !important;
+}
+
+/* previews on the theme cards */
+.theme-swatch{ display:flex; align-items:center; gap:6px; padding:0 8px; }
+.theme-swatch .icon-glyph{ flex:none; }
+
+/* Dark mode switch (Settings > Look) */
+.mode-seg{ display:flex; gap:4px; padding:3px; margin:2px 0 6px; border:1px solid var(--border-strong); border-radius:12px; background:var(--bg-0); }
+.mode-seg button{
+  flex:1; min-height:34px; padding:6px 8px; border:0; border-radius:9px; background:transparent; color:var(--text-secondary);
+  font-family:inherit; font-size: calc(12px * var(--fs, 1)); font-weight:600; cursor:pointer; transition:background .12s ease, color .12s ease;
+}
+.mode-seg button:hover{ background:var(--surface-hover); color:var(--text-primary); }
+.mode-seg button.active{ background:var(--accent); color:#fff; }
+
+/* Text on buttons filled with the accent colour: white on dark accents, near-black on light ones (--on-accent, set per theme). */
+:root{ --on-accent:#fff; }
+.cal-day.today,
+.seg-btn.active,
+.mode-btn.active,
+#searchGo,
+.select-check.checked,
+#fab,
+.todo-add-btn,
+.btn.primary,
+.icon-glyph .count-badge,
+.np-seg button.on,
+.icon.selected .icon-label,
+.calc-btn.calc-equals,
+.notes-new,
+.cloud-app .cloud-mode.on,
+.cloud-modal button.primary,
+.cloud-app button.primary,
+.todo-filter.active,
+.gs-nav-btn.primary,
+.disc-pill.on,
+.disc-vote.on,
+.disc-foot button.primary,
+.disc-form button.primary,
+.icon-kind button.active,
+.clk-chip.active,
+.clk-toast button,
+.wt-tab.active,
+.board-btn.on,
+.t-chip.on,
+.t-fav.letter,
+.wap-pill.active,
+.wap-view-btn.active,
+.t-hb-dot.on,
+.mode-seg button.active{ color:var(--on-accent, #fff); }
+::selection{ color:var(--on-accent, #fff); }
+
+/* Credits (Settings > More) */
+.credits{ margin:6px 0 10px; border:1px solid var(--border-strong); border-radius:10px; background:var(--bg-0); font-size: calc(12px * var(--fs, 1)); }
+.credits summary{ cursor:pointer; padding:9px 12px; min-height:32px; font-weight:600; list-style-position:inside; }
+.credits ul{ margin:0; padding:2px 12px 12px 28px; display:flex; flex-direction:column; gap:6px; line-height:1.45; color:var(--text-secondary); }
+.credits b{ color:var(--text-primary); }
