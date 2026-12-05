@@ -108,3 +108,44 @@
 .credits summary{ cursor:pointer; padding:9px 12px; min-height:32px; font-weight:600; list-style-position:inside; }
 .credits ul{ margin:0; padding:2px 12px 12px 28px; display:flex; flex-direction:column; gap:6px; line-height:1.45; color:var(--text-secondary); }
 .credits b{ color:var(--text-primary); }
+
+/* ===== Menus and submenus follow the theme too =====
+   The menu panel takes the theme's corner roundness (the original 12px / 7px at the default roundness), and the small icon
+   in each row takes the theme's icon style: a glass bubble, a solid tile, an outline, an ink stamp, a neon ring or an emoji. */
+.ctx-menu{ border-radius:calc(var(--radius, 14px) * 12 / 14); }
+.ctx-item{ border-radius:calc(var(--radius, 14px) * .5); }
+
+[data-icons="glass"] .ctx-menu .ctx-icon, [data-icons="solid"] .ctx-menu .ctx-icon, [data-icons="gradient"] .ctx-menu .ctx-icon, [data-icons="outline"] .ctx-menu .ctx-icon,
+[data-icons="ink"] .ctx-menu .ctx-icon, [data-icons="neon"] .ctx-menu .ctx-icon, [data-icons="emoji"] .ctx-menu .ctx-icon{
+  width:22px; height:22px; align-items:center; justify-content:center; box-sizing:border-box;
+}
+[data-icons="glass"] .ctx-menu .ctx-icon svg, [data-icons="solid"] .ctx-menu .ctx-icon svg, [data-icons="gradient"] .ctx-menu .ctx-icon svg, [data-icons="outline"] .ctx-menu .ctx-icon svg,
+[data-icons="ink"] .ctx-menu .ctx-icon svg, [data-icons="neon"] .ctx-menu .ctx-icon svg{ width:13px; height:13px; }
+.ctx-menu .ctx-icon .emoji-glyph{ font-size:13px; line-height:1; }
+
+[data-icons="glass"] .ctx-menu .ctx-icon{
+  border-radius:50%; color:var(--text-primary); border:1px solid rgba(255,255,255,.28);
+  background:linear-gradient(145deg, color-mix(in srgb, var(--accent) 46%, transparent), color-mix(in srgb, var(--accent) 12%, transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+}
+[data-icons="solid"] .ctx-menu .ctx-icon{ border-radius:30%; background:var(--accent); color:var(--on-accent, #fff); }
+[data-icons="gradient"] .ctx-menu .ctx-icon{
+  border-radius:50%; color:var(--on-accent, #fff);
+  background:linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--warm)));
+}
+[data-icons="outline"] .ctx-menu .ctx-icon{ border-radius:4px; border:1.5px solid var(--accent); color:var(--accent); background:transparent; }
+[data-icons="outline"] .ctx-menu .ctx-icon svg *{ stroke-width:1.7; stroke-linecap:square; stroke-linejoin:miter; }
+[data-icons="ink"] .ctx-menu .ctx-icon{ border-radius:6px; border:1.5px solid var(--text-primary); color:var(--text-primary); background:var(--bg-0); box-shadow:2px 2px 0 var(--border-strong); }
+[data-icons="neon"] .ctx-menu .ctx-icon{
+  border-radius:50%; border:1.5px solid var(--accent); color:var(--accent); background:rgba(0,0,0,.3);
+  box-shadow:0 0 8px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+[data-icons="neon"] .ctx-menu .ctx-icon svg{ filter:drop-shadow(0 0 2px var(--accent)); }
+[data-icons="emoji"] .ctx-menu .ctx-icon{
+  width:22px; height:22px; align-items:center; justify-content:center; border-radius:32%;
+  background:color-mix(in srgb, var(--accent) 14%, #ffffff); border:1.5px solid #ffffff; box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+/* delete and other warning rows keep their warning colour */
+[data-icons="glass"] .ctx-menu .ctx-item.danger .ctx-icon, [data-icons="outline"] .ctx-menu .ctx-item.danger .ctx-icon, [data-icons="neon"] .ctx-menu .ctx-item.danger .ctx-icon{ color:var(--danger); border-color:var(--danger); }
+[data-icons="ink"] .ctx-menu .ctx-item.danger .ctx-icon{ color:var(--danger); }
+[data-icons="solid"] .ctx-menu .ctx-item.danger .ctx-icon, [data-icons="gradient"] .ctx-menu .ctx-item.danger .ctx-icon{ background:var(--danger); color:#fff; }

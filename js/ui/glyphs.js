@@ -161,9 +161,17 @@ const MENU_ICON_PATHS = {
   wallpaper: `<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="m21 16-5-5-8 8"></path>`
 };
 
+// Emoji icon style (the Sakura theme): the small icons in menus become emoji too (the arrow that opens a submenu stays an arrow).
+const THEME_MENU_EMOJI = { view:"\u{1F441}\uFE0F", eyeOff:"\u{1F648}", zoomIn:"\u{1F50D}", zoomOut:"\u{1F50E}", reset:"\u267B\uFE0F", paste:"\u{1F4CB}", folder:"\u{1F4C1}", bookmark:"\u{1F516}",
+  grid:"\u{1F9E9}", globe:"\u{1F310}", import:"\u{1F4E5}", export:"\u{1F4E4}", sort:"\u2195\uFE0F", arrange:"\u{1F9F2}", back:"\u25C0\uFE0F", openLink:"\u2197\uFE0F",
+  rename:"\u270F\uFE0F", editUrl:"\u{1F517}", copy:"\u{1F4C4}", move:"\u{1F4E6}", cut:"\u2702\uFE0F", delete:"\u{1F5D1}\uFE0F", calendar:"\u{1F4C5}", undo:"\u21A9\uFE0F",
+  checkEmpty:"\u2B1C", invert:"\u{1F311}", webtop:"\u{1F5A5}\uFE0F", clock:"\u{1F552}", tag:"\u{1F3F7}\uFE0F", refresh:"\u{1F504}", check:"\u2705", search:"\u{1F50D}",
+  lock:"\u{1F512}", star:"\u2B50", wallpaper:"\u{1F5BC}\uFE0F", settings:"\u2699\uFE0F" };
+
 function menuIcon(name){
   const d = MENU_ICON_PATHS[name];
   if(!d) return "";
+  if(name !== "chevron" && THEME_MENU_EMOJI[name] && document.documentElement.getAttribute("data-icons") === "emoji") return `<span class="emoji-glyph">${THEME_MENU_EMOJI[name]}</span>`;
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 }
 
