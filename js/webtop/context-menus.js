@@ -44,8 +44,8 @@ function buildMenuEl(items){
     const iconHTML = it.icon ? `<span class="ctx-icon">${menuIcon(it.icon)}</span>` : "";
     const trailing = it.submenu
       ? `<span class="ctx-chevron">${menuIcon("chevron")}</span>`
-      : (it.hint ? `<span class="ctx-hint">${it.hint}</span>` : "");
-    row.innerHTML = `<span class="ctx-main">${iconHTML}<span>${it.label}</span></span>${trailing}`;
+      : (it.hint ? `<span class="ctx-hint">${escapeHtml(it.hint)}</span>` : "");
+    row.innerHTML = `<span class="ctx-main">${iconHTML}<span>${escapeHtml(it.label)}</span></span>${trailing}`;
     if(it.submenu){
       row.setAttribute("aria-haspopup", "true");
       row.setAttribute("aria-expanded", "false");
@@ -122,8 +122,10 @@ function buildMenu(items, x, y){
 }
 
 
-function showCanvasContextMenu(x, y, parentId){
+// widgetSettings: when you right-click a widget, a function that opens that widget's settings (offered at the top of the menu).
+function showCanvasContextMenu(x, y, parentId, widgetSettings){
   const items = [
+    ...(widgetSettings ? [{ label:"Widget settings\u2026", icon:"settings", action: widgetSettings }, "sep"] : []),
     undoMenuItem(), "sep",
     { label:"View", icon:"view", submenu: [
       { label:"Larger icons", icon:"zoomIn", action: ()=> setIconScale(state.iconScale + 0.1) },
@@ -155,7 +157,7 @@ function showCanvasContextMenu(x, y, parentId){
     items.push({ label: clipboard.mode==="copy" ? "Paste" : "Paste (move here)", icon:"paste", hint:"Ctrl+V", action: ()=> pasteClipboard(parentId) });
     items.push("sep");
   }
-  if(parentId === null){
+  if(parentId === null || widgetById(parentId)){          // on the webtop itself, or on top of a widget (widgets always go onto the webtop)
     // webtop, not gridLayer: gridLayer is display:none while icons are
     // hidden, which zeroes its own getBoundingClientRect(); webtop (its
     // parent, never hidden) shares the same top-left origin, so this

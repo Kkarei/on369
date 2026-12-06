@@ -77,7 +77,7 @@ async function renderTodoApp(body, api){
       listEl.innerHTML = `<div class="todo-empty">${todos.length===0 ? "No tasks yet — add one above." : "Nothing here."}</div>`;
     }else{
       listEl.innerHTML = visible.map(t=>`
-        <div class="todo-item${t.done?" done":""}" data-id="${t.id}">
+        <div class="todo-item${t.done?" done":""}" data-id="${escapeHtml(String(t.id))}">
           <div class="todo-check">${checkSVG()}</div>
           <span class="todo-text">${escapeHtml(t.text)}</span>
           ${(()=>{ const di = todoDueInfo(t); return di ? `<button type="button" class="todo-due ${di.cls}" title="Change the due time">${escapeHtml(di.text)}</button>` : `<button type="button" class="todo-due none" title="Set a due time" aria-label="Set a due time">&#128197;</button>`; })()}

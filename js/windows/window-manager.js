@@ -145,7 +145,7 @@ function buildWindowEl(win){
   el.innerHTML = `
     <div class="oswindow-titlebar">
       <div class="oswindow-title">
-        <span class="oswindow-icon" style="color:${win.color}">${app.icon(win.color)}</span>
+        <span class="oswindow-icon" style="color:${safeColor(win.color)}">${app.icon(safeColor(win.color))}</span>
         <span>${escapeHtml(win.title)}</span>
       </div>
       <div class="oswindow-controls">
@@ -287,7 +287,7 @@ function updateTaskbar(){
     const app = AppManager.getMetadata(win.appId);
     const pill = document.createElement("div");
     pill.className = "taskbar-pill" + (!win.minimized ? " active" : "");
-    pill.innerHTML = `<span class="tb-icon" style="color:${win.color}">${app.icon(win.color)}</span><span class="tb-label">${escapeHtml(win.title)}</span><span class="tb-close" title="Close">&#10005;</span>`;
+    pill.innerHTML = `<span class="tb-icon" style="color:${safeColor(win.color)}">${app.icon(safeColor(win.color))}</span><span class="tb-label">${escapeHtml(win.title)}</span><span class="tb-close" title="Close">&#10005;</span>`;
     pill.addEventListener("click", (e)=>{
       if(e.target.classList.contains("tb-close")){ closeWindow(win.id); return; }
       if(win.minimized){ win.minimized = false; focusWindow(win.id); }

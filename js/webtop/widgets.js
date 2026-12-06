@@ -240,11 +240,9 @@ function renderWidgetsInner(){
     fold.addEventListener("click", ()=>{ w.collapsed = !w.collapsed; save(); render(); });
     cog.addEventListener("click", (e)=>{ const r2 = cog.getBoundingClientRect(); openWidgetSettings(w, r2.left, r2.bottom + 6); });
     title.addEventListener("dblclick", ()=> startRename(title, w));
-    head.addEventListener("contextmenu", (e)=>{ e.preventDefault(); e.stopPropagation(); openWidgetSettings(w, e.clientX, e.clientY); });
-    body.addEventListener("contextmenu", (e)=>{
-      if(e.target.closest(".icon")) return;
-      e.preventDefault(); e.stopPropagation(); showCanvasContextMenu(e.clientX, e.clientY, w.id);
-    });
+    const menuHere = (e)=>{ e.preventDefault(); e.stopPropagation(); const x = e.clientX, y = e.clientY; showCanvasContextMenu(x, y, w.id, ()=> openWidgetSettings(w, x, y)); };
+    head.addEventListener("contextmenu", menuHere);
+    body.addEventListener("contextmenu", (e)=>{ if(e.target.closest(".icon")) return; menuHere(e); });
     head.addEventListener("pointerdown", (e)=>{
       if(pos || e.target.closest(".widget-btn") || e.target.isContentEditable || e.button > 0) return;   // position is auto-arranged while stacked; dragging would fight it
       const x0 = w.wx, y0 = w.wy;
@@ -266,7 +264,7 @@ function renderWidgetsInner(){
 function escapeHtml(s){
   const d = document.createElement("div");
   d.textContent = s;
-  return d.innerHTML;
+  return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");       // quotes too, so it is also safe inside an attribute
 }
 
 

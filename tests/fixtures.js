@@ -39,7 +39,7 @@ const test = base.test.extend({
       page.isTouch = !!d.touch;
       page.device = d;
       page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
-      page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push("console.error: " + m.text()); });
+      page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_|net::/.test(m.text()) && !(page.expectCspErrors && /Content Security Policy/i.test(m.text()))) errors.push("console.error: " + m.text()); });
       await page.goto(opts.url || "/index.html");
       await page.waitForFunction(() => typeof state !== "undefined" && state.icons && document.querySelector("#gridLayer .icon, #gridLayer .widget, #webtop .board-widget, #lockScreen"));
       if (!opts.keepWindows) await page.evaluate(() => { windows.slice().forEach((w) => closeWindowNow(w.id)); });

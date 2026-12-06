@@ -27,7 +27,7 @@ function renderInto(container, parentId, opts){
     const checkHTML = multiSelectMode
       ? `<div class="select-check${selected.has(item.id) ? " checked" : ""}">${menuIcon("check")}</div>`
       : "";
-    el.innerHTML = `${checkHTML}${glyphFor(item)}<div class="icon-label" data-id="${item.id}">${escapeHtml(item.label)}</div>`;
+    el.innerHTML = `${checkHTML}${glyphFor(item)}<div class="icon-label" data-id="${escapeHtml(item.id)}">${escapeHtml(item.label)}</div>`;
     container.appendChild(el);
     wireIconEvents(el, item, parentId);
   });

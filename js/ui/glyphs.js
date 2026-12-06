@@ -78,6 +78,7 @@ function customGlyphHTML(item, ci){
 }
 
 function glyphFor(item){
+  if(!isSafeColor(item.color)) item.color = safeColor(item.color);          // never build markup from an unchecked colour
   const ci = item.metadata && item.metadata.customIcon;
   if(ci && ci.value && item.type !== "widget" && (ci.kind === "emoji" || ci.kind === "image")) return customGlyphHTML(item, ci);
   if(typeof tabGroupOf === "function" && tabGroupOf(item)) return tabGroupGlyphHTML(item);

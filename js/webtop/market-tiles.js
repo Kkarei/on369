@@ -170,8 +170,24 @@ function tvLayerEl(){
   if(!tvLayer){ tvLayer = document.createElement("div"); tvLayer.id = "tvLayer"; document.body.appendChild(tvLayer); }
   return tvLayer;
 }
+// Where TradingView's script runs. "" = inside this page (the TradingView script then has the same access as on369's own
+// code). Set it to the address of a page from tools/widget-host/ on a DIFFERENT website address (see its README) and the
+// script runs there instead, cut off from on369's data. An address on on369's own origin is ignored: it would protect nothing.
+let TV_FRAME_URL = "";
+function tvIsolatedFrameUrl(){
+  try{ const u = new URL(TV_FRAME_URL, location.href); return TV_FRAME_URL && u.origin !== location.origin && /^https?:$/.test(u.protocol) ? u.href : ""; }catch(_){ return ""; }
+}
 function tvMakeHost(script, cfg){
-  const host = bx("div", "tradingview-widget-container"), inner = bx("div", "tradingview-widget-container__widget");
+  const host = bx("div", "tradingview-widget-container"), isolated = tvIsolatedFrameUrl();
+  if(isolated){
+    const f = document.createElement("iframe");
+    f.title = "TradingView"; f.src = isolated + "#" + encodeURIComponent(JSON.stringify({ script, cfg }));          // the settings travel after the #, never to a server
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");       // same-origin here means that other website, not on369
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.style.cssText = "border:0;width:100%;height:100%;display:block;background:transparent";
+    host.appendChild(f); return host;
+  }
+  const inner = bx("div", "tradingview-widget-container__widget");
   inner.style.cssText = "width:100%;height:100%";
   const s = document.createElement("script");
   s.src = "https://s3.tradingview.com/external-embedding/embed-widget-" + script + ".js"; s.async = true;

@@ -86,7 +86,7 @@ function sceneAskAndSave(){
 
 // Entries for the background right-click menu (a submenu) and the command palette.
 function sceneMenuEntries(){
-  const items = state.scenes.map(sc=>({ label: sceneEsc(sc.name), icon:"wallpaper", hint: sceneMatches(sc) ? "\u2713" : "", action: ()=> sceneApply(sc.id) }));
+  const items = state.scenes.map(sc=>({ label: sc.name, icon:"wallpaper", hint: sceneMatches(sc) ? "\u2713" : "", action: ()=> sceneApply(sc.id) }));
   if(items.length) items.push("sep");
   items.push({ label:"Save current look as a scene\u2026", icon:"export", action: sceneAskAndSave });
   return items;
