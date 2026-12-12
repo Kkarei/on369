@@ -1,0 +1,11 @@
+# ON369 (on369.top)
+
+> ON369 is a web-based platform that allows you to save, organize, and access your favorite websites, web applications and online tools from one personalized workspace.
+
+## Overview
+Instead of keeping regular websites, useful online tools and daily web applications buried in traditional browser bookmarks, ON369 provides a visual, desktop-like environment (webtop) directly inside your web browser. Users organize their digital resources using icons and folders, similar to a computer desktop or smartphone home screen.
+
+## Key Capabilities
+- **Visual Desktop Interface:** Access a personal online desktop directly from any web browser without installing an operating system.
+- **Icon & Folder Organization:** Group favorite websites, web apps, and online tools into clean folders and visual shortcuts.
+- **Workspace Personalization:** Customize the look and feel of your environment with themes, wallpapers, icon sizes, layouts, and built-in notes.
