@@ -50,12 +50,26 @@ function updateSelectionClasses(){
 // on whether multi-select mode is active, not just which container is
 // being rendered. Called from render() (full rebuild) and from
 // updateSelectionClasses() (mid-gesture, no rebuild) so both paths agree.
+// What is on the current webtop, counted the way you see it:
+//  items   = apps, bookmarks and folders: loose on the webtop, or inside a shelf (a shelf widget, or a shelf tile in a board)
+//  widgets = every widget (clock, calendar, to-do list, app widget...) and every tile of a board (a shelf counts as one)
+// Things inside a folder, and things on other webtops, are not counted.
+function webtopCounts(){
+  const mine = state.icons.filter(w=> w.type === "widget" && inSpace(w));
+  const ids = new Set(mine.map(w=> w.id));
+  const items = state.icons.filter(i=> i.type !== "widget" && ((i.parentId === null && inSpace(i)) || ids.has(i.parentId))).length;
+  const widgets = mine.reduce((n, w)=> n + (w.kind === "board" ? (w.tiles || []).length : w.embedded ? 0 : 1), 0);
+  return { items, widgets };
+}
+function webtopStatusText(c){
+  const it = `${c.items} item${c.items === 1 ? "" : "s"}`, wd = `${c.widgets} widget${c.widgets === 1 ? "" : "s"}`;
+  return (c.items && c.widgets ? `${it} \u00B7 ${wd}` : c.widgets ? wd : it) + " on webtop";
+}
 function updateStatusBar(){
   if(multiSelectMode){
     statusEl.textContent = `${selected.size} selected`;
   }else{
-    const n = childrenOf(null).length;
-    statusEl.textContent = `${n} item${n===1?"":"s"} on webtop`;
+    statusEl.textContent = webtopStatusText(webtopCounts());
   }
 }
 
