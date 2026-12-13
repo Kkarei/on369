@@ -40,7 +40,7 @@ function renderInto(container, parentId, opts){
     // No "empty webtop" message any more — an empty root just shows the
     // wallpaper. emptyHint is still used for "no search matches" below.
     emptyHint.style.display = "none";
-    updateStatusBar();
+    if(multiSelectMode) updateStatusBar();
     if(typeof applyAppSearch === "function" && searchMode === "app" && searchInput && searchInput.value){
       applyAppSearch(searchInput.value);
     }

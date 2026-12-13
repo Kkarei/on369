@@ -188,7 +188,6 @@
     #taskbar{ height: calc(50px + var(--safe-bottom)); padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
     .taskbar-pill{ max-width: 130px; height: 34px; }
     body.has-taskbar #fab{ bottom: calc(70px + var(--safe-bottom)); }
-    body.has-taskbar #status{ bottom: calc(64px + var(--safe-bottom)); }
   }
 
   

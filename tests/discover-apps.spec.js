@@ -135,7 +135,7 @@ test("Ctrl+K can open it", async ({ openApp }) => {
 /* ---------- Share to Discovery (right-click an icon) ---------- */
 const addBookmark = (page, label, url) => page.evaluate(([label, url]) => { const s = nextFreeSlot(null); state.icons.push(createItem("bookmark", { label, url, x: s.x, y: s.y, parentId: null })); render(); }, [label, url]);
 const rightClick = (page, label) => page.locator("#gridLayer > .icon", { hasText: label }).click({ button: "right" });
-const status = (page) => page.locator("#status");
+const status = (page) => page.locator("#toast");
 
 test("Share to Discovery is in the icon menu for bookmarks and web apps, not folders", async ({ openApp }) => {
   const page = await openApp("laptop");

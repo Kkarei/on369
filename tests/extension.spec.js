@@ -63,7 +63,7 @@ test("the new tab is on369, from files bundled in the extension, with no JavaScr
   const x = await launch();
   const page = await x.newTab();
   expect(page.url()).toBe(`chrome-extension://${x.id}/index.html`);
-  await expect(page).toHaveTitle(/on369/);
+  await expect(page).toHaveTitle(/on369/i);
   expect((await x.labels(page)).length).toBeGreaterThan(0);
   // the website's "get the extension" row never shows inside the extension itself, even with store addresses filled in
   await page.evaluate(() => { EXTENSION_STORES.chrome = "https://chromewebstore.example/on369"; renderExtensionPromo(); });

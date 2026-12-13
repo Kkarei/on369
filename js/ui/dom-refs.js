@@ -9,7 +9,21 @@ const rubberband = document.getElementById("rubberband");
 
 const emptyHint = document.getElementById("emptyHint");
 
-const statusEl = document.getElementById("status");
+// There is no permanent status line. Short messages ("Scene saved", "Moved to Work") appear as a small pill that fades by
+// itself; the old code that wrote to statusEl.textContent keeps working and now shows the pill.
+let toastTimer = 0;
+function showToast(msg){
+  let el = document.getElementById("toast");
+  if(!el){ el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  clearTimeout(toastTimer);
+  if(!msg){ el.classList.remove("show"); return; }
+  el.textContent = msg; el.classList.add("show");
+  toastTimer = setTimeout(()=> el.classList.remove("show"), 3200);
+}
+const statusEl = {
+  set textContent(v){ showToast(String(v == null ? "" : v)); },
+  get textContent(){ const el = document.getElementById("toast"); return el ? el.textContent : ""; }
+};
 
 const folderOverlay = document.getElementById("folderOverlay");
 

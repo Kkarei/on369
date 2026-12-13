@@ -1,7 +1,13 @@
 {
-  "name": "on369",
-  "short_name": "on369",
-  "description": "Your Personal Web Desktop",
+  "name": "ON369 — Your Personal Online Desktop",
+  "short_name": "ON369",
+  "id": "./",
+  "description": "Save websites and web apps as icons and folders in a visual online desktop, with widgets and themes.",
+  "lang": "en",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,13 +15,13 @@
   "theme_color": "#0f1a14",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/on369-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/on369-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

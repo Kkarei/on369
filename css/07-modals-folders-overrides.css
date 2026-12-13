@@ -163,12 +163,14 @@
   /* folder count: a tiny superscript at the folder icon's top-right corner
      (the badge is a sibling of .icon-glyph inside .glyph-wrap) */
   .glyph-wrap > .count-badge{
-    position: absolute; top: 4px; right: 4px; transform: translate(25%, -25%);
-    min-width: 11px; height: 11px; padding: 0 3px; box-sizing: border-box;
+    /* the size comes from the icon size (Settings > Look > Icon size), so the number grows and shrinks with the folder */
+    font-size: clamp(11px, calc(var(--icon-size) * 0.26), 34px);
+    position: absolute; top: calc(var(--icon-size) * 0.02); right: calc(var(--icon-size) * 0.02); transform: translate(30%, -30%);
+    min-width: 1.5em; height: 1.5em; padding: 0 .38em; box-sizing: border-box;
     display: flex; align-items: center; justify-content: center;
-    border: none; border-radius: 6px; background: var(--accent); color: #fff;
-    font-family: var(--font-mono); font-size: calc(7.5px * var(--fs, 1)); font-weight: 700; line-height: 1;
-    box-shadow: 0 1px 2px rgba(0,0,0,.35); z-index: 2; pointer-events: none;
+    border: none; border-radius: .85em; background: var(--accent); color: #fff;
+    font-family: var(--font-mono); font-weight: 700; line-height: 1;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4); z-index: 2; pointer-events: none;
   }
 
   /* dragging icons: floating copy used inside folders (the panel would clip the real icon) */
@@ -203,7 +205,6 @@
 .widget .empty-hint{ position:absolute; inset:44px 12px 12px 12px; display:flex; align-items:center; justify-content:center; text-align:center; font-size: calc(13px * var(--fs, 1)); color:var(--text-tertiary); pointer-events:none; }
 
 /* The "N items on webtop" line overlapped widget content on phones; it adds little there. */
-@media (max-width:640px){ #status{ display:none; } }
 
 /* ---------- item dialog: icon chooser ---------- */
 .icon-choice{ display:flex; gap:12px; align-items:flex-start; }

@@ -76,7 +76,7 @@
 #fab,
 .todo-add-btn,
 .btn.primary,
-.icon-glyph .count-badge,
+.icon-glyph .count-badge, .glyph-wrap > .count-badge,
 .np-seg button.on,
 .icon.selected .icon-label,
 .calc-btn.calc-equals,
@@ -149,3 +149,9 @@
 [data-icons="glass"] .ctx-menu .ctx-item.danger .ctx-icon, [data-icons="outline"] .ctx-menu .ctx-item.danger .ctx-icon, [data-icons="neon"] .ctx-menu .ctx-item.danger .ctx-icon{ color:var(--danger); border-color:var(--danger); }
 [data-icons="ink"] .ctx-menu .ctx-item.danger .ctx-icon{ color:var(--danger); }
 [data-icons="solid"] .ctx-menu .ctx-item.danger .ctx-icon, [data-icons="gradient"] .ctx-menu .ctx-item.danger .ctx-icon{ background:var(--danger); color:#fff; }
+
+.aw-help{ display:inline-block; margin-top:8px; color:var(--accent); font-weight:600; }
+
+/* Text for screen readers and search engines only (the page's h1) */
+.visually-hidden{ position:absolute !important; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
+#aboutLink{ display:block; text-align:center; text-decoration:none; margin-bottom:6px; }
