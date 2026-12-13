@@ -1,4 +1,10 @@
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
 User-agent: *
 Allow: /
 
-Sitemap: https://on369.top
+Sitemap: https://on369.top/sitemap.xml
