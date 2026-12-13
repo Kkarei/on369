@@ -7,4 +7,8 @@ Allow: /
 User-agent: *
 Allow: /
 
+Disallow: /tests/
+Disallow: /tools/
+Disallow: /extension/
+
 Sitemap: https://on369.top/sitemap.xml
