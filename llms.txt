@@ -1,11 +1,28 @@
-# ON369 (on369.top)
+# ON369
 
-> ON369 is a web-based platform that allows you to save, organize, and access your favorite websites, web applications and online tools from one personalized workspace.
+> ON369 is a personal webtop – a web-based desktop environment that lets you organize, access and manage your favourite websites, web apps, tools and online resources from one customizable workspace.
 
-## Overview
-Instead of keeping regular websites, useful online tools and daily web applications buried in traditional browser bookmarks, ON369 provides a visual, desktop-like environment (webtop) directly inside your web browser. Users organize their digital resources using icons and folders, similar to a computer desktop or smartphone home screen.
+ON369 is free to use and needs no account. Your webtop is stored in your own browser, with an optional backup file or cloud backup. It is built for modern desktop and mobile browsers and can be installed from the browser menu.
 
-## Key Capabilities
-- **Visual Desktop Interface:** Access a personal online desktop directly from any web browser without installing an operating system.
-- **Icon & Folder Organization:** Group favorite websites, web apps, and online tools into clean folders and visual shortcuts.
-- **Workspace Personalization:** Customize the look and feel of your environment with themes, wallpapers, icon sizes, layouts, and built-in notes.
+## Learn about ON369
+- [About ON369: your personal webtop](https://on369.top/about/): ON369 is a personal webtop: a free, web-based desktop where you organize your favourite websites, web apps and tools in one customizable workspace.
+- [ON369 features](https://on369.top/features/): Icons, folders, widgets, themes and more: see what you can do with your ON369 webtop, from a one-click start page to ready-made layouts.
+- [How ON369 works](https://on369.top/how-it-works/): Open ON369, add your first websites, organize them in folders and make the webtop yours. A step-by-step guide to getting started in a few minutes.
+- [What you can use ON369 for](https://on369.top/use-cases/): See how people can use an ON369 webtop for studying, work, research, gaming, trading and everyday browsing, with ready-made layouts for each.
+- [Frequently asked questions](https://on369.top/faq/): Answers about ON369: what a webtop is, whether it is free, where your data is stored, which devices it works on, and how to back up or import bookmarks.
+
+## Articles
+- [What is a webtop? A personal online desktop explained](https://on369.top/blog/what-is-a-webtop/): A webtop is a desktop that runs in your browser. Learn what a personal webtop is, what it can hold and how it differs from bookmarks and start pages.
+- [Webtop or bookmark manager? How to choose](https://on369.top/blog/webtop-vs-bookmark-manager/): Not sure whether you need a bookmark manager or a webtop? Compare how each one works, where each is strongest and how to use both together.
+
+## Policies
+- [Privacy policy](https://on369.top/privacy/): How ON369 handles your data: stored in your browser by default, an optional cloud backup, and the third-party services some features contact.
+- [Terms of service](https://on369.top/terms/): The terms for using ON369: free use as is, your responsibility for your content and links, and how Discover Apps suggestions are handled.
+
+## Use it
+- [Open ON369](https://on369.top/): the app itself. It needs JavaScript.
+
+## Limits
+- Not a read-it-later service or a full archive of web pages.
+- Browser support is most tested on Chromium-based browsers; Firefox and Safari are not yet confirmed.
+- The browser extension, smart folders and requests for custom widgets are planned, not available.

@@ -1,12 +1,24 @@
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: GPTBot
-Allow: /
+# ON369: the public site is open to every search engine and AI search crawler.
+# Styles, scripts and images stay crawlable so pages can be rendered. This file is not a security tool:
+# nothing private is kept on the site (your webtop lives in your own browser).
 
 User-agent: *
 Allow: /
+Disallow: /tests/
+Disallow: /tools/
+Disallow: /extension/
 
+# OpenAI's search crawler (finds pages for ChatGPT search results)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /tests/
+Disallow: /tools/
+Disallow: /extension/
+
+# OpenAI's crawler for model training. Allowing it is a separate choice from allowing OAI-SearchBot.
+# To opt out of training, change "Allow: /" below to "Disallow: /".
+User-agent: GPTBot
+Allow: /
 Disallow: /tests/
 Disallow: /tools/
 Disallow: /extension/

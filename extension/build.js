@@ -23,6 +23,9 @@ function makeIndex(){
   html = html.replace(/<link rel="apple-touch-icon"[^>]*>\s*/g, "");
   // remove every inline <script> (no src attribute): today only the service-worker registration
   html = html.replace(/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>\s*/g, "");
+  // links such as href="/about/" point at on369.top's public pages; inside the extension they need the full address
+  const site = (process.env.ON369_SITE || "https://on369.top").replace(/\/+$/, "");
+  html = html.replace(/href="\/(?!\/)/g, `href="${site}/`);
   if(/<script(?![^>]*\bsrc=)/.test(html)) throw new Error("index.html still has an inline script");
   if(html === before) throw new Error("index.html was not changed; the build patterns no longer match");
   const inject = '<script src="shared-queue.js"></script>\n<script src="ext/ext-bridge.js"></script>\n<script src="ext/ext-hosts.js"></script>\n';

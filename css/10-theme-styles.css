@@ -155,3 +155,11 @@
 /* Text for screen readers and search engines only (the page's h1) */
 .visually-hidden{ position:absolute !important; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
 #aboutLink{ display:block; text-align:center; text-decoration:none; margin-bottom:6px; }
+
+/* Links to the public pages (About, Features, FAQ...), small and out of the way at the bottom left */
+#siteFooter{ position:fixed; left:6px; bottom:calc(2px + var(--safe-bottom)); z-index:3; max-width:calc(100vw - 84px); pointer-events:none; }
+#siteFooter nav{ display:flex; flex-wrap:wrap; gap:0 2px; }
+#siteFooter a{ display:inline-flex; align-items:center; min-height:32px; padding:0 7px; border-radius:8px; font-size:calc(11.5px * var(--fs, 1)); color:var(--text-secondary); text-decoration:none; pointer-events:auto; }
+#siteFooter a:hover, #siteFooter a:focus-visible{ color:var(--text-primary); background:var(--surface-hover); }
+body.has-taskbar #siteFooter{ bottom:calc(60px + var(--safe-bottom)); }
+@media (max-width:640px){ #siteFooter{ bottom:calc(4px + var(--safe-bottom)); } #siteFooter a{ padding:0 6px; font-size:calc(10.5px * var(--fs, 1)); } }

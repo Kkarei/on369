@@ -90,6 +90,9 @@ test("the package has only the permissions it needs and no PWA files or inline s
   expect(fs.existsSync(dir + "/sw.js")).toBe(false);
   const html = fs.readFileSync(dir + "/index.html", "utf8");
   expect(html).not.toMatch(/<link rel="manifest"|serviceWorker/);
+  expect(html).toContain('href="https://on369.top/about/"');                   // the links to the public pages are full addresses inside the extension
+  expect(html).not.toMatch(/href="\/(?!\/)/);
+  expect(html).not.toContain("application/ld+json");                           // no inline scripts or data blocks in the package
   expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/);
   const ff = JSON.parse(fs.readFileSync(BUILDS.normal + "/bundled-chrome/manifest.json", "utf8"));
   expect(ff.browser_specific_settings).toBeUndefined();                    // Chrome build only; Firefox settings are checked below
