@@ -33,8 +33,13 @@ test("the market summary mix blends the sources, newest first, tags each headlin
   await page.evaluate(() => addTileWidget("headlines", 40, 150, { feed: "mix:markets", count: 10 }));
   const rows = page.locator(".t-hl");
   await expect(rows.first()).toContainText("Bloomberg: oil jumps");                     // 5 minutes old: the newest
-  expect(await rows.allTextContents()).toEqual(["Bloomberg Bloomberg: oil jumps", "CNBC CNBC: Fed holds rates", "Bloomberg Bloomberg: stocks slip", "MarketWatch MarketWatch: dollar firms"]);   // newest first: 5, 10, 30, 60 minutes old
-  expect(await page.locator(".t-hl-src").allTextContents()).toEqual(["Bloomberg", "CNBC", "Bloomberg", "MarketWatch"]);   // newest first: oil, Fed, stocks, dollar
+  // newest first: 5, 10, 30, 60 minutes old. The mocked dowjones.io host answers for both the MarketWatch and the WSJ feed, so the same
+  // headline arrives twice and is shown once under whichever of the two answered first: either label is right.
+  const texts = await rows.allTextContents();
+  expect(texts.slice(0, 3)).toEqual(["Bloomberg Bloomberg: oil jumps", "CNBC CNBC: Fed holds rates", "Bloomberg Bloomberg: stocks slip"]);
+  expect(texts[3]).toMatch(/^(MarketWatch|WSJ) MarketWatch: dollar firms$/);
+  const srcs = await page.locator(".t-hl-src").allTextContents();
+  expect(srcs.slice(0, 3)).toEqual(["Bloomberg", "CNBC", "Bloomberg"]); expect(["MarketWatch", "WSJ"]).toContain(srcs[3]);
   await expect(rows).toHaveCount(4);                                                     // Investing.com is down: the other four headlines still show
 });
 

@@ -219,7 +219,8 @@ test("pages use semantic HTML, one h1, a sensible heading order and a skip link"
     for (const a of h.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)) expect(text(a[1]).length + (/<img[^>]*alt="[^"]+"/.test(a[1]) ? 1 : 0), "links have readable text").toBeGreaterThan(0);
     expect(h).toContain("Content-Security-Policy"); expect(h).not.toMatch(/<script(?![^>]*ld\+json)[^>]*>/);   // no scripts at all besides structured data
   }
-  expect(read("index.html")).toMatch(/<footer id="siteFooter">[\s\S]*href="\/about\/"[\s\S]*href="\/terms\/"/);
+  expect(read("index.html")).toMatch(/<nav class="learn-links" id="learnLinks" aria-label="About ON369">[\s\S]*href="\/about\/"[\s\S]*href="\/terms\/"/);
+  expect(read("index.html")).not.toContain("siteFooter");
 });
 
 test("images have descriptive names, alt text, sizes, a modern format and sensible weight", () => {
@@ -253,21 +254,34 @@ test("public pages fit a 320px phone screen without sideways scrolling", async (
 });
 
 /* ---------------------------------------------------------------- 7. Navigation like a visitor, and the app still works */
-test("from the app's footer to a public page and back: history works and the app still loads", async ({ page }) => {
+test("Settings > More has the links to every public page, and they open in a new tab without losing your webtop", async ({ page, context }) => {
   await page.goto("/");
   await page.waitForFunction(() => typeof state !== "undefined" && state.icons && state.icons.length);
-  await page.locator("#siteFooter").getByRole("link", { name: "Features" }).click();
-  await expect(page).toHaveURL(/\/features\/$/); await expect(page).toHaveTitle(/Features/);
-  await page.getByRole("link", { name: "FAQ" }).first().click();
-  await expect(page).toHaveURL(/\/faq\/$/);
-  await page.goBack(); await expect(page).toHaveURL(/\/features\/$/);
-  await page.goBack(); await expect(page).toHaveURL(/localhost:4173\/$/);
+  await page.locator("#settingsBtn").click();
+  await page.locator('.stab[data-tab="more"]').click();
+  const links = page.locator("#learnLinks a");
+  await expect(links).toHaveText(["About ON369", "Features", "How it works", "Use cases", "FAQ", "Blog", "Privacy", "Terms"]);
+  for (const a of await links.all()) { expect(await a.getAttribute("rel")).toContain("noopener"); expect(await a.getAttribute("target")).toBe("_blank"); expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(31); }
+  const [popup] = await Promise.all([context.waitForEvent("page"), links.nth(1).click()]);
+  await popup.waitForLoadState();
+  await expect(popup).toHaveURL(/\/features\/$/); await expect(popup).toHaveTitle(/Features/);
+  await expect(popup.locator("h1")).toHaveText("ON369 features");
+  await popup.getByRole("link", { name: "FAQ" }).first().click();                                              // browsing the public pages
+  await expect(popup).toHaveURL(/\/faq\/$/);
+  await popup.goBack(); await expect(popup).toHaveURL(/\/features\/$/);
+  await popup.reload(); await expect(popup.locator("h1")).toHaveText("ON369 features");                      // refreshing a nested page works
+  await popup.getByRole("link", { name: "Open ON369" }).first().click();
+  await expect(popup).toHaveURL(/localhost:4173\/$/);
+  await popup.waitForFunction(() => typeof state !== "undefined" && state.icons && state.icons.length);
+  await expect(popup.locator("#gridLayer .icon").first()).toBeVisible();                                      // the app loads from a direct visit
+  await expect(page.locator("#settingsPop")).toBeVisible();                                                   // the first tab is untouched
+});
+
+test("there is no footer on the webtop any more, and nothing sits over the bottom left", async ({ page }) => {
+  await page.goto("/");
   await page.waitForFunction(() => typeof state !== "undefined" && state.icons && state.icons.length);
-  await expect(page.locator("#gridLayer .icon").first()).toBeVisible();
-  await page.goForward(); await expect(page).toHaveURL(/\/features\/$/);
-  await page.reload(); await expect(page.locator("h1")).toHaveText("ON369 features");                            // refreshing a nested page works
-  await page.getByRole("link", { name: "Open ON369" }).first().click();
-  await expect(page).toHaveURL(/localhost:4173\/$/);
+  expect(await page.locator("footer").count()).toBe(0);
+  expect(await page.locator("#siteFooter").count()).toBe(0);
 });
 
 test("the home page is the app: unique metadata, one hidden h1, the footer links, and the app's own files exist", () => {
