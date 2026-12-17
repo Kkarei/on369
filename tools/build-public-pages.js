@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, "..");
 const SITE = "https://on369.top";
 const NAME = "ON369";
 const POSITIONING = "ON369 is a personal webtop – a web-based desktop environment that lets you organize, access and manage your favourite websites, web apps, tools and online resources from one customizable workspace.";
-const LOGO = "/icons/on369-logo-small.png";      // 190 x 90, for the page header
+const LOGO = "/icons/on369-logo-small.png";      // 160 x 68 source, shown at 80 x 34 in the page header
 const SOCIAL_IMAGE = SITE + "/icons/og-image.png";
 
 /* Real screenshots of the ON369 app, saved in /images. Sizes are written in the page so the layout never jumps. */
@@ -468,7 +468,8 @@ function render(page){
 <meta name="description" content="${esc(page.description)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${url}">
-<link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/on369-192.png">
 <link rel="apple-touch-icon" href="/icons/on369-192.png">
 <link rel="manifest" href="/manifest.json">

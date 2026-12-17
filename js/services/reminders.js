@@ -80,7 +80,7 @@ function remNotify(tasks){
   try{ if(navigator.vibrate) navigator.vibrate([150, 80, 150]); }catch(e){}
   try{
     if("Notification" in window && Notification.permission === "granted" && document.hidden){
-      new Notification(tasks.length === 1 ? "Task due" : tasks.length + " tasks due", { body: msg.replace(/^Reminder: /, ""), icon: "icons/icon-192.png", tag: "on369-reminder" });
+      new Notification(tasks.length === 1 ? "Task due" : tasks.length + " tasks due", { body: msg.replace(/^Reminder: /, ""), icon: "icons/on369-192.png", tag: "on369-reminder" });
     }
   }catch(e){}
 }

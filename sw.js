@@ -1,11 +1,11 @@
-const CACHE_NAME = "on369-v51";   // bump with each release so old files are dropped
+const CACHE_NAME = "on369-v52";   // bump with each release so old files are dropped
 
 const APP_SHELL = [
   "./",
   "index.html",
   "manifest.json",
-  "icons/icon-192.png",
-  "icons/icon-512.png"
+  "icons/on369-192.png",
+  "icons/on369-512.png"
 ];
 
 // Install: pre-cache the shell. A single missing file must not abort the whole install.

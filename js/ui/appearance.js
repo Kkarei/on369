@@ -131,7 +131,7 @@ const resetLogoBtn = document.getElementById("resetLogoBtn");
 
 const logoFileInput = document.getElementById("logoFileInput");
 
-const defaultLogoSvg = document.getElementById("defaultLogoSvg");
+const defaultLogoImg = document.getElementById("defaultLogoImg");
 
 const customLogoImg = document.getElementById("customLogoImg");
 
@@ -140,7 +140,7 @@ function applyChromeVisibility(){
   brandEl.style.display = state.showLogo ? "" : "none";
   searchBarEl.style.display = state.showSearchBar ? "" : "none";
 
-  defaultLogoSvg.style.display = state.customLogo ? "none" : "";
+  defaultLogoImg.style.display = state.customLogo ? "none" : "";
   if(state.customLogo){ customLogoImg.src = state.customLogo; customLogoImg.style.display = ""; }
   else{ customLogoImg.style.display = "none"; customLogoImg.removeAttribute("src"); }
 

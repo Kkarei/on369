@@ -292,7 +292,7 @@
   #topbar .iconbtn{ width:32px; height:32px; }
   #clock{ padding:6px 6px; font-size: calc(11.5px * var(--fs, 1)); }
   #topbar .webtop-tabs{ margin:0 6px; }
-  .brand-logo{ height:20px; }
+  .brand-logo{ height:22px; }
 }
 
 /* On touch screens the whole height of the search bar should be the text field (it was only the 19px text line). */

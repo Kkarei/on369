@@ -107,7 +107,7 @@ function clkAlert(title, body){
   clkToast(title + (body ? " — " + body : ""));
   try{
     if("Notification" in window && Notification.permission === "granted" && document.hidden){
-      new Notification(title, { body: body || "", icon: "icons/icon-192.png", tag: "on369-clock" });
+      new Notification(title, { body: body || "", icon: "icons/on369-192.png", tag: "on369-clock" });
     }
   }catch(e){}
 }
