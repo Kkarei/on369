@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, "..");
 const SITE = "https://on369.top";
 const NAME = "ON369";
 const POSITIONING = "ON369 is a personal webtop – a web-based desktop environment that lets you organize, access and manage your favourite websites, web apps, tools and online resources from one customizable workspace.";
-const LOGO = "/icons/on369-logo-small.png";      // 160 x 68 source, shown at 80 x 34 in the page header
+const LOGO = "/icons/on369-logo-small.png";      // 142 x 68 source, shown at 71 x 34 in the page header
 const SOCIAL_IMAGE = SITE + "/icons/og-image.png";
 
 /* Real screenshots of the ON369 app, saved in /images. Sizes are written in the page so the layout never jumps. */
