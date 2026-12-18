@@ -28,9 +28,8 @@ function seedState(){
     icons: [
       { id: uid(), type:"app", appId:"calculator", label:"Calculator", color: COLORS[5], x:0, y:0, parentId:null },
       { id: uid(), type:"app", appId:"todo", label:"Todo", color: COLORS[2], x:1, y:0, parentId:null },
-      { id: uid(), type:"app", appId:"getting-started", label:"Getting Started", color: COLORS[1], x:2, y:0, parentId:null },
-      { id: uid(), type:"app", appId:"clock", label:"Clock", color: COLORS[4], x:3, y:0, parentId:null },
-      { id: uid(), type:"app", appId:"calendar", label:"Calendar", color: COLORS[0], x:4, y:0, parentId:null }
+      { id: uid(), type:"app", appId:"clock", label:"Clock", color: COLORS[4], x:2, y:0, parentId:null },
+      { id: uid(), type:"app", appId:"calendar", label:"Calendar", color: COLORS[0], x:3, y:0, parentId:null }
     ]
   };
 }

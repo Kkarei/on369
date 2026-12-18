@@ -13,7 +13,7 @@ test("the row stays hidden until a store address has been filled in", async ({ o
   const page = await openApp("laptop");
   await openMore(page);
   await expect(page.locator("#extPromo")).toBeHidden();
-  await expect(page.getByRole("button", { name: /Replay the Getting Started guide/ })).toBeVisible();   // the rest of the pane is unchanged
+  await expect(page.getByRole("button", { name: /Help & tutorials/ })).toBeVisible();   // the rest of the pane is unchanged
 });
 
 test("with addresses set it shows real links, this browser's store first, opening in a new tab", async ({ openApp }) => {

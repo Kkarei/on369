@@ -91,7 +91,9 @@ function cmdkBuildEntries(){
   act("Cloud backup & sync", "export", ()=> document.getElementById("cloudBtn").click(), "sync email account");
   act("Backup & restore", "export", ()=> document.getElementById("backupBtn").click(), "export import file download");
   act("Import bookmarks…", "import", ()=> triggerBookmarkImport(null), "browser html file");
-  act("Open Getting Started", "view", ()=> AppManager.launch("getting-started", { title:"Getting Started", color: COLORS[1] }), "help guide tour");
+  act("Take the tour", "globe", ()=> startProductTour(), "help guide tour tutorial welcome");
+  act("Tutorial: add your first website", "bookmark", ()=> startTutorial("addWebsite"), "help guide learn");
+  act("Tutorial: organize your desktop", "folder", ()=> startTutorial("organizeDesktop"), "help guide learn folder");
 
   // Scenes (saved looks)
   state.scenes.forEach(sc=> add({ group: "Scenes", title: "Scene: " + sc.name, sub: sceneMatches(sc) ? "Current scene" : "Scene", keywords: "look theme wallpaper switch appearance " + sc.name, icon: "wallpaper", weight: -5,

@@ -35,6 +35,8 @@ const test = base.test.extend({
       contexts.push(context);
       // Only your own files may load; anything else (favicons, feeds, APIs) is blocked unless a test mocks it.
       await context.route((url) => !["localhost", "127.0.0.1"].includes(url.hostname), (route) => route.abort("failed"));
+      // The first-visit tour would cover every test; mark it as already seen unless a test asks for it.
+      if(!opts.tour) await context.addInitScript(() => { try { if (!localStorage.getItem("on369_onboarding_v1")) localStorage.setItem("on369_onboarding_v1", JSON.stringify({ version: 1, tours: { introduction: "dismissed" } })); } catch (e) {} });
       const page = await context.newPage();
       page.isTouch = !!d.touch;
       page.device = d;

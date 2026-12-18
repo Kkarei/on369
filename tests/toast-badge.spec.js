@@ -25,7 +25,7 @@ test("short messages show as a pill and fade away by themselves", async ({ openA
 test("multi-select still tells you how many are selected", async ({ openApp }) => {
   const page = await openApp("laptop");
   await page.evaluate(() => { toggleMultiSelect(); selectAllInContext(null); });
-  await expect(page.locator("#toast")).toHaveText("6 selected");
+  await expect(page.locator("#toast")).toHaveText("5 selected");
 });
 
 test("the folder count is easy to read and follows the icon size", async ({ openApp }) => {

@@ -10,7 +10,7 @@ function initMain(){
     applyAppearance(); applyChromeVisibility(); applyHideIcons(); applyIconScale(); applyUserNote(); updateClipFillToggle(); renderWebtopTabs(); renderScenesList(); tickClock(); render();
     const shared = takeSharedLink();     // a link shared to on369 (or ?url=...): offer to add it
     if(sess && sess.needsResolve) AppManager.launch("cloud", { title:"Cloud Backup", color: COLORS[1] });
-    else if(!state.gettingStartedDismissed && !shared) AppManager.launch("getting-started", { title:"Getting Started", color: COLORS[1] });
+    else tourAutoStart(!!shared);       // first-time visitors get the short intro tour, once
     cloudBaseline(); undoReset();
     if(shared && !(sess && sess.needsResolve)) openSharedLink(shared);
     enforceActiveWebtopLock();          // cover a private webtop until its PIN is entered
@@ -66,7 +66,7 @@ initAppsTodo();
 initAppsClock();
 initAppsCalendar();
 initAppsLinkChecker();
-initAppsGettingStarted();
+initUiTour();
 initUiSearchBar();
 initUiTouchLongPress();
 initServicesCloudBackup();
