@@ -35,7 +35,7 @@ const figure = (img, caption, first) => `<figure>
 
 const PAGES = [
   /* ---------------------------------------------------------------------------------------------- About */
-  { path: "/about/", nav: "About", changefreq: "monthly", lastmod: "2026-12-13",
+  { path: "/about/", nav: "About", changefreq: "monthly", lastmod: "2026-12-18",
     title: "About ON369 – Your Personal Webtop",
     description: "ON369 is a personal webtop: a free, web-based desktop where you organize your favourite websites, web apps and tools in one customizable workspace.",
     h1: "About ON369: your personal webtop",
@@ -76,6 +76,10 @@ const PAGES = [
   <li>Widgets you can request for any web app.</li>
   <li>Folders that fill themselves from rules ("smart folders").</li>
 </ul>
+
+<h2>About the developer</h2>
+<p>ON369 is designed and built by <strong>Kelvin Karei</strong>, a designer and developer. He is interested in how ideas connect, how things work, and how creativity and technology can be used to solve practical problems. ON369 grew out of that interest: a simple, tidy place to keep the parts of the web you use every day.</p>
+<p>You can read more about his work on his website, <a href="https://karei.on369.top" rel="noopener">karei.on369.top</a>, or find him on <a href="https://github.com/Kkarei" rel="noopener">GitHub</a> and <a href="https://linkedin.com/in/kelvin-karei" rel="noopener">LinkedIn</a>.</p>
 
 <div class="note"><p><strong>Free to use.</strong> ON369 does not need an account, and it has no advertising. See the <a href="/privacy/">privacy policy</a> for exactly where your data goes.</p></div>
 ${figure(IMG.overview, "A webtop made from the Start page layout: a clock, a week calendar, a notes widget and a shelf of favourite sites.")}`,
