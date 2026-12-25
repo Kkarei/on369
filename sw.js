@@ -1,4 +1,4 @@
-const CACHE_NAME = "on369-v54";   // bump with each release so old files are dropped
+const CACHE_NAME = "on369-v55";   // bump with each release so old files are dropped
 
 const APP_SHELL = [
   "./",
@@ -38,6 +38,22 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;     // third-party icons, APIs: let the browser handle them
   if (req.headers.has("range")) return;                // video wallpaper streaming needs real range responses
   const isMedia = /\/wallpapers\//.test(url.pathname); // large images/videos: don't fill the cache with them
+
+  // Versioned scripts and styles (...js?v=55) never change for a given number: serve them from the cache
+  // first, and fetch once on a miss. A new release has new numbers, so it is simply a miss. Pages (HTML)
+  // and everything else stay network-first below, so sign-in returns and new releases are never stale.
+  if(req.mode !== "navigate" && url.searchParams.has("v") && /\.(js|css)$/.test(url.pathname)){
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }))
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(req)
