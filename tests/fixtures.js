@@ -14,6 +14,11 @@ const DEVICES = {
 };
 
 const test = base.test.extend({
+  // Tests that use the plain `page` also start with the first-visit tour already seen.
+  context: async ({ context }, use) => {
+    await context.addInitScript(() => { try { if (!localStorage.getItem("on369_onboarding_v1")) localStorage.setItem("on369_onboarding_v1", JSON.stringify({ version: 1, tours: { introduction: "dismissed" } })); } catch (e) {} });
+    await use(context);
+  },
   /**
    * const page = await openApp("phone390");
    * Options: { keepWindows: true } keeps the Getting Started window that opens on a first visit;

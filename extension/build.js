@@ -28,7 +28,7 @@ function makeIndex(){
   html = html.replace(/href="\/(?!\/)/g, `href="${site}/`);
   if(/<script(?![^>]*\bsrc=)/.test(html)) throw new Error("index.html still has an inline script");
   if(html === before) throw new Error("index.html was not changed; the build patterns no longer match");
-  const inject = '<script src="shared-queue.js"></script>\n<script src="ext/ext-bridge.js"></script>\n<script src="ext/ext-hosts.js"></script>\n';
+  const inject = '<script defer src="shared-queue.js"></script>\n<script defer src="ext/ext-bridge.js"></script>\n<script defer src="ext/ext-hosts.js"></script>\n';
   if(!html.includes("</body>")) throw new Error("index.html has no </body>");
   return html.replace("</body>", inject + "</body>");
 }
