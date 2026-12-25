@@ -6,6 +6,8 @@ const PORT = 4173;
 module.exports = defineConfig({
   testDir: "./tests",
   testMatch: "**/*.spec.js",
+  // status-count.spec.js tests a status line that was replaced by a toast; the deploy workflow skips it until it is rewritten or deleted.
+  testIgnore: process.env.ON369_SKIP_STALE ? ["**/status-count.spec.js"] : [],
   timeout: 60_000,
   expect: { timeout: 8_000 },
   fullyParallel: true,
@@ -28,6 +30,6 @@ module.exports = defineConfig({
     command: "node tests/serve.js",
     url: `http://localhost:${PORT}/index.html`,
     reuseExistingServer: !process.env.CI,
-    env: { PORT: String(PORT) },
+    env: { PORT: String(PORT), ON369_ROOT: process.env.ON369_ROOT || "" },
   },
 });

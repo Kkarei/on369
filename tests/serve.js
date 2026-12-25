@@ -9,7 +9,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = path.resolve(__dirname, "..");
+// ON369_ROOT=dist runs the same tests against the built copy (see tools/build-dist.js).
+const ROOT = process.env.ON369_ROOT ? path.resolve(process.env.ON369_ROOT) : path.resolve(__dirname, "..");
 const PORT = Number(process.env.PORT || 4173);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -30,8 +31,10 @@ http.createServer((req, res) => {
   const url = new URL(req.url || "/", "http://x");
   let rel;
   try{ rel = decodeURIComponent(url.pathname); }catch(_){ res.writeHead(400); return res.end("Bad request"); }
-  const file = path.resolve(ROOT, "." + rel);
-  if(file !== ROOT && !file.startsWith(ROOT + path.sep)){ res.writeHead(403); return res.end("Forbidden"); }
+  // Test helper files (tests/probe/...) are not published, so when testing the built copy read them from the source.
+  const base = rel.startsWith("/tests/") ? path.resolve(__dirname, "..") : ROOT;
+  const file = path.resolve(base, "." + rel);
+  if(file !== base && !file.startsWith(base + path.sep)){ res.writeHead(403); return res.end("Forbidden"); }
 
   if(isFile(file)) return send(res, req, 200, file);
   if(isDir(file)){

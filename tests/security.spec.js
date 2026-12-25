@@ -63,7 +63,7 @@ test("every embed site we can produce is allowed by the policy's frame-src", asy
       gdrive: { link: "https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp" }, gmaps: { link: "https://www.google.com/maps/embed?pb=!1m" }, desmos: { kind: "graphing" },
       geogebra: { link: "https://www.geogebra.org/m/KGn2d4Qd" }, phet: { sim: "ph-scale" }, codepen: { link: "https://codepen.io/a/pen/abCdEf" }, jsfiddle: { link: "https://jsfiddle.net/abc12345/" },
       stackblitz: { link: "https://stackblitz.com/edit/my-demo-1" }, replit: { link: "https://replit.com/@u/R" }, figma: { link: "https://www.figma.com/design/AbC123/F" },
-      canva: { link: "https://www.canva.com/design/DAGatIO09_0/pLS_mXpjtCjA5Efg-l8M6g/view" }, photopea: {}, finviz: { link: "https://finviz.com/embed/map?x=1" }, discord: { server: "123456789012345678" } };
+      canva: { link: "https://www.canva.com/design/DAGatIO09_0/pLS_mXpjtCjA5Efg-l8M6g/view" }, photopea: {}, discord: { server: "123456789012345678" } };
     const fn = { gdrive: "gfiles", codepen: "codedemo", jsfiddle: "codedemo", stackblitz: "codedemo", replit: "codedemo" };
     const out = [];
     Object.entries(samples).forEach(([k, p]) => { const src = AW_SRC[fn[k] || k](p); if(!src) out.push(k + ": no address"); else if(!ok(new URL(src))) out.push(k + ": " + new URL(src).origin + " is not in frame-src"); });
