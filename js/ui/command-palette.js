@@ -91,6 +91,7 @@ function cmdkBuildEntries(){
   act("Cloud backup & sync", "export", ()=> document.getElementById("cloudBtn").click(), "sync email account");
   act("Backup & restore", "export", ()=> document.getElementById("backupBtn").click(), "export import file download");
   act("Import bookmarks…", "import", ()=> triggerBookmarkImport(null), "browser html file");
+  act("Play a game", "star", ()=> gameOpen(), "game play switch offline fun");
   act("Take the tour", "globe", ()=> startProductTour(), "help guide tour tutorial welcome");
   act("Tutorial: add your first website", "bookmark", ()=> startTutorial("addWebsite"), "help guide learn");
   act("Tutorial: organize your desktop", "folder", ()=> startTutorial("organizeDesktop"), "help guide learn folder");

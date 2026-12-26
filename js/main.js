@@ -67,6 +67,7 @@ initAppsClock();
 initAppsCalendar();
 initAppsLinkChecker();
 initUiTour();
+  initUiGame();
 initUiSearchBar();
 initUiTouchLongPress();
 initServicesCloudBackup();
