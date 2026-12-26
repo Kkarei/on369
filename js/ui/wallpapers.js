@@ -160,7 +160,7 @@ function updateVideoRow(){
   const has = !!wpVideoMeta;
   wpVideoBtn.textContent = has ? "Replace\u2026" : "Add\u2026";
   wpVideoUse.style.display = wpVideoRemove.style.display = has ? "" : "none";
-  wpVideoSub.textContent = has ? `${wpVideoMeta.name} \u00b7 ${(wpVideoMeta.size / 1048576).toFixed(1)} MB` + (state.wallpaper === "video" ? " \u00b7 in use" : "") : "A short, looping clip works best";
+  wpVideoSub.textContent = has ? `${wpVideoMeta.name} \u00b7 ${(wpVideoMeta.size / 1048576).toFixed(1)} MB` + (state.wallpaper === "video" ? " \u00b7 in use" : "") : "";
 }
 async function loadVideoWallpaper(){
   try{

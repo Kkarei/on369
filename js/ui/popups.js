@@ -82,4 +82,13 @@ function initUiPopups(){
     });
   });
   showTab("look");
+  // (i) buttons: tap to show or hide a short explanation under the label; one open at a time
+  sp.addEventListener("click", (e)=>{
+    const b = e.target.closest(".info-btn");
+    if(!b) return;
+    const box = document.getElementById(b.getAttribute("aria-controls")), open = box && box.hidden;
+    sp.querySelectorAll(".info-btn").forEach(x=>{ x.setAttribute("aria-expanded", "false"); const t = document.getElementById(x.getAttribute("aria-controls")); if(t) t.hidden = true; });
+    if(box && open){ box.hidden = false; b.setAttribute("aria-expanded", "true"); }
+    clampPop(sp);
+  });
 }

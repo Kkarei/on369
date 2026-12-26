@@ -51,16 +51,16 @@
 <meta name="application-name" content="ON369">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<link rel="stylesheet" href="css/01-base-and-themes.css?v=55">
-<link rel="stylesheet" href="css/02-topbar-search.css?v=55">
-<link rel="stylesheet" href="css/03-settings.css?v=55">
-<link rel="stylesheet" href="css/04-webtop-icons.css?v=55">
-<link rel="stylesheet" href="css/05-windows-pickers.css?v=55">
-<link rel="stylesheet" href="css/06-apps-widgets.css?v=55">
-<link rel="stylesheet" href="css/07-modals-folders-overrides.css?v=55">
-<link rel="stylesheet" href="css/08-clock-widgets.css?v=55">
-<link rel="stylesheet" href="css/09-boards-webtops.css?v=55">
-<link rel="stylesheet" href="css/10-theme-styles.css?v=55">
+<link rel="stylesheet" href="css/01-base-and-themes.css?v=56">
+<link rel="stylesheet" href="css/02-topbar-search.css?v=56">
+<link rel="stylesheet" href="css/03-settings.css?v=56">
+<link rel="stylesheet" href="css/04-webtop-icons.css?v=56">
+<link rel="stylesheet" href="css/05-windows-pickers.css?v=56">
+<link rel="stylesheet" href="css/06-apps-widgets.css?v=56">
+<link rel="stylesheet" href="css/07-modals-folders-overrides.css?v=56">
+<link rel="stylesheet" href="css/08-clock-widgets.css?v=56">
+<link rel="stylesheet" href="css/09-boards-webtops.css?v=56">
+<link rel="stylesheet" href="css/10-theme-styles.css?v=56">
 </head>
 <body>
 
@@ -158,37 +158,39 @@
 </div>
 
 <div id="settingsPop">
-  <div class="pop-head" id="settingsHead" title="Drag to move"><span>Settings</span><span class="pop-hint">drag to move</span></div>
+  <div class="pop-head" id="settingsHead" title="Drag to move"><span>Settings</span></div>
   <div class="settings-tabs" id="settingsTabs" role="tablist" aria-label="Settings sections">
     <button type="button" role="tab" class="stab active" data-tab="look" aria-selected="true">Look</button>
+    <button type="button" role="tab" class="stab" data-tab="type" aria-selected="false">Display</button>
     <button type="button" role="tab" class="stab" data-tab="wallpaper" aria-selected="false">Wallpaper</button>
     <button type="button" role="tab" class="stab" data-tab="layout" aria-selected="false">Layout</button>
-    <button type="button" role="tab" class="stab" data-tab="note" aria-selected="false">Usernote</button>
     <button type="button" role="tab" class="stab" data-tab="more" aria-selected="false">More</button>
   </div>
   <div class="spane" role="tabpanel" data-pane="look">
-  <div class="pop-label">Dark mode</div>
+  <div class="pop-label">Mode</div>
   <div class="mode-seg" id="modeSeg" role="radiogroup" aria-label="Light or dark">
     <button type="button" role="radio" data-mode="light" aria-checked="false">☀ Light</button>
     <button type="button" role="radio" data-mode="auto" aria-checked="false">Auto</button>
     <button type="button" role="radio" data-mode="dark" aria-checked="false">☾ Dark</button>
   </div>
-  <div class="row-sub" id="modeNote">Every theme has a light and a dark look.</div>
-  <div class="pop-label">Scenes</div>
+  <div class="row-sub" id="modeNote"></div>
+  <div class="pop-label">Theme<button type="button" class="info-btn" aria-label="About themes" aria-expanded="false" aria-controls="info-theme"><span aria-hidden="true">i</span></button></div>
+  <div class="info-text" id="info-theme" hidden>A theme sets the colours, the roundness, the icon style and sometimes the font. Every theme has a light and a dark look. Your own font choice always wins.</div>
+  <div class="theme-grid" id="themeGrid"></div>
+  <div class="pop-label">Scenes<button type="button" class="info-btn" aria-label="About scenes" aria-expanded="false" aria-controls="info-scenes"><span aria-hidden="true">i</span></button></div>
+  <div class="info-text" id="info-scenes" hidden>A scene saves your whole look: theme, mode, wallpaper, font, sizes and the webtop you are on. Click a scene to switch to it. Saving with an existing name updates that scene. Right-click the background for a quick menu.</div>
   <div class="scene-list" id="sceneList"></div>
   <div class="scene-save">
-    <input type="text" id="sceneName" class="scene-input" maxlength="24" placeholder="Name this look" aria-label="Scene name" autocomplete="off">
-    <button type="button" class="btn-action" id="sceneSaveBtn">Save current look</button>
+    <input type="text" id="sceneName" class="scene-input" maxlength="24" placeholder="Name this scene" aria-label="Scene name" autocomplete="off">
+    <button type="button" class="btn-action" id="sceneSaveBtn">Save</button>
   </div>
-  <div class="row-sub">A scene remembers your theme, wallpaper, font, sizes and which webtop you are on. Click one to switch. Saving with an existing name updates that scene. Right-click the background for a quick menu.</div>
-  <div class="pop-label">Theme</div>
-  <div class="row-sub">A theme changes the colours, the roundness, the icon style and sometimes the font. Your own font choice below always wins.</div>
-  <div class="theme-grid" id="themeGrid"></div>
-  <div class="pop-label">Font</div>
+  </div>
+  <div class="spane" role="tabpanel" data-pane="type" hidden>
+  <div class="pop-label">Font<button type="button" class="info-btn" aria-label="About fonts" aria-expanded="false" aria-controls="info-font"><span aria-hidden="true">i</span></button></div>
+  <div class="info-text" id="info-font" hidden>Fonts other than the system ones are fetched from Google Fonts or Fontshare when you pick them. Nothing is downloaded until then.</div>
   <select id="fontSelect" class="set-select" aria-label="Font"></select>
   <div id="fontPreview" class="font-preview">The quick brown fox jumps over the lazy dog 0123</div>
-  <div class="row-sub">Fonts other than the system ones are fetched from Google Fonts or Fontshare when you pick them.</div>
-  <div class="pop-label">Font size</div>
+  <div class="pop-label">Text size</div>
   <div class="icon-size-row">
     <div class="iconbtn" id="fontSizeDown" role="button" tabindex="0" aria-label="Smaller text" title="Smaller text">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg>
@@ -199,7 +201,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
     </div>
   </div>
-  <div class="pop-label">Icon size</div>
+  <div class="pop-label">Icon size<button type="button" class="info-btn" aria-label="About icon size" aria-expanded="false" aria-controls="info-iconsize"><span aria-hidden="true">i</span></button></div>
+  <div class="info-text" id="info-iconsize" hidden>One size for every screen: other screens follow it more gently, so a bigger size on the computer is a little smaller on the phone.</div>
   <div class="icon-size-row">
     <div class="iconbtn" id="iconSizeDown" role="button" tabindex="0" aria-label="Decrease icon size" title="Smaller icons">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg>
@@ -210,11 +213,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
     </div>
   </div>
-  <div class="row-sub">One size for every screen: other screens follow it more gently (a bigger size on the computer is a little smaller on the phone).</div>
-  <button type="button" class="btn-action" id="resetScreenSize">Reset screen size</button>
+  <button type="button" class="btn-action" id="resetScreenSize">Reset sizes</button>
   </div>
   <div class="spane" role="tabpanel" data-pane="wallpaper" hidden>
-  <div class="pop-label">Background pattern</div>
+  <div class="pop-label">Style</div>
   <div class="wp-row">
     <div class="wp-swatch wp-dots" data-wp="dots" title="Dots"></div>
     <div class="wp-swatch wp-aurora" data-wp="aurora" title="Aurora"></div>
@@ -223,12 +225,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
     </div>
   </div>
-  <div class="pop-label">Wallpapers</div>
+  <div class="pop-label">Pictures</div>
   <div class="wp-gallery" id="wpGallery"></div>
   <input type="file" id="wpPhotosInput" accept="image/*" multiple style="display:none">
   <div class="cloud-note" id="wpGalleryNote"></div>
   <div class="settings-row">
-    <div class="row-text"><div class="row-label">Video background</div><div class="row-sub" id="wpVideoSub">A short, looping clip works best</div></div>
+    <div class="row-text"><div class="row-label">Video background</div><div class="row-sub" id="wpVideoSub"></div></div>
     <div class="wp-video-actions">
       <button type="button" class="fit-select" id="wpVideoUse" style="display:none">Use</button>
       <button type="button" class="fit-select" id="wpVideoBtn">Add…</button>
@@ -249,7 +251,7 @@
     <span class="fit-select-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
   </div>
   <div class="settings-row">
-    <div class="row-text"><div class="row-label">Change wallpaper automatically</div><div class="row-sub">Cycles through the pictures above</div></div>
+    <div class="row-text"><div class="row-label">Change automatically</div></div>
     <button type="button" class="switch" id="wpShowToggle" role="switch" aria-checked="false" aria-label="Change wallpaper automatically"></button>
   </div>
   <div id="wpShowOptions" style="display:none">
@@ -273,11 +275,10 @@
   </div>
   </div>
   <div class="spane" role="tabpanel" data-pane="layout" hidden>
-  <div class="pop-label" style="margin-top:16px">Logo &amp; search bar</div>
+  <div class="pop-label">Logo &amp; search bar</div>
   <div class="settings-row">
     <div class="row-text">
-      <div class="row-label">Lock in place</div>
-      <div class="row-sub">Unlock to hide, remove, or replace</div>
+      <div class="row-label">Lock in place<button type="button" class="info-btn" aria-label="About locking" aria-expanded="false" aria-controls="info-lock"><span aria-hidden="true">i</span></button></div>
     </div>
     <button type="button" class="switch on" id="chromeLockToggle" role="switch" aria-checked="true" aria-label="Lock logo and search bar in place"></button>
   </div>
@@ -293,30 +294,36 @@
     <button type="button" class="settings-btn-sm" id="changeLogoBtn" disabled>Change logo</button>
     <button type="button" class="settings-btn-sm" id="resetLogoBtn" disabled style="display:none">Reset logo</button>
   </div>
+  <div class="info-text" id="info-lock" hidden>Unlock to hide, remove or replace the logo and search bar.</div>
   <input type="file" id="logoFileInput" accept="image/*" style="display:none">
-  </div>
-  <div class="spane" role="tabpanel" data-pane="note" hidden>
-  <div class="pop-label">Usernote</div>
+  <div class="pop-label">Your note<button type="button" class="info-btn" aria-label="About your note" aria-expanded="false" aria-controls="info-note"><span aria-hidden="true">i</span></button></div>
+  <div class="info-text" id="info-note" hidden>A name or a favourite quote, shown at the top or bottom of your webtop. At the top, Left starts right after the logo, or at the edge if the logo is hidden. The footer sits between the item count and the + button.</div>
   <div class="settings-row">
-    <div class="row-text"><div class="row-label">Show usernote</div><div class="row-sub">A name or a favourite quote</div></div>
+    <div class="row-text"><div class="row-label">Show note</div></div>
     <button type="button" class="switch" id="noteShowToggle" role="switch" aria-checked="false" aria-label="Show usernote"></button>
   </div>
-  <div class="note-field"><input type="text" id="userNoteInput" class="note-input" maxlength="50" placeholder="Your name, a favourite quote\u2026" autocomplete="off"><span id="userNoteCount" class="note-count">0/50</span></div>
-  <div class="pop-label">Where it appears</div>
+  <div class="note-field"><input type="text" id="userNoteInput" class="note-input" maxlength="50" placeholder="Your name, a favourite quote…" autocomplete="off"><span id="userNoteCount" class="note-count">0/50</span></div>
   <div class="note-place" id="notePlace">
     <div class="np-row"><span class="np-name">Top bar</span><div class="np-seg"><button type="button" data-pos="top" data-align="left">Left</button><button type="button" data-pos="top" data-align="center">Center</button><button type="button" data-pos="top" data-align="right">Right</button></div></div>
     <div class="np-row"><span class="np-name">Footer</span><div class="np-seg"><button type="button" data-pos="bottom" data-align="left">Left</button><button type="button" data-pos="bottom" data-align="center">Center</button><button type="button" data-pos="bottom" data-align="right">Right</button></div></div>
   </div>
-  <div class="row-sub" id="notePlaceHint">Left starts right after the logo, or at the edge if the logo is hidden.</div>
+  <div class="row-sub" id="notePlaceHint"></div>
   </div>
   <div class="spane" role="tabpanel" data-pane="more" hidden>
+  <button type="button" class="btn-action" id="replayGuideBtn" data-tour="help-trigger" aria-haspopup="true">Help &amp; tutorials</button>
   <div class="settings-row">
-    <div class="row-text"><div class="row-label">Fill in copied links</div><div class="row-sub">When adding a bookmark or web app</div></div>
+    <div class="row-text"><div class="row-label">Fill in copied links<button type="button" class="info-btn" aria-label="About copied links" aria-expanded="false" aria-controls="info-clip"><span aria-hidden="true">i</span></button></div></div>
     <button type="button" class="switch" id="clipFillToggle" role="switch" aria-checked="true" aria-label="Fill in links from the clipboard"></button>
   </div>
+  <div class="info-text" id="info-clip" hidden>When you add a bookmark or web app, a link you copied is filled in for you.</div>
   <div class="settings-row ext-promo" id="extPromo" hidden>
     <div class="row-text"><div class="row-label">Browser extension</div><div class="row-sub">on369 on every new tab, and add the page you're on in one click.</div><div class="row-sub ext-promo-links" id="extPromoLinks"></div></div>
   </div>
+  <div class="pop-label">Learn more</div>
+  <!-- Real links to the public pages: for visitors, and so search engines can find every page from the home page's HTML. -->
+  <nav class="learn-links" id="learnLinks" aria-label="About ON369">
+    <a href="/about/" target="_blank" rel="noopener">About ON369</a><a href="/features/" target="_blank" rel="noopener">Features</a><a href="/how-it-works/" target="_blank" rel="noopener">How it works</a><a href="/use-cases/" target="_blank" rel="noopener">Use cases</a><a href="/faq/" target="_blank" rel="noopener">FAQ</a><a href="/blog/" target="_blank" rel="noopener">Blog</a><a href="/privacy/" target="_blank" rel="noopener">Privacy</a><a href="/terms/" target="_blank" rel="noopener">Terms</a>
+  </nav>
   <details class="credits" id="creditsBox">
     <summary>Credits</summary>
     <ul>
@@ -328,12 +335,6 @@
       <li>Free icon and emoji sets you can add later, with their licences, are listed in CREDITS.md.</li>
     </ul>
   </details>
-  <div class="pop-label">Learn more</div>
-  <!-- Real links to the public pages: for visitors, and so search engines can find every page from the home page's HTML. -->
-  <nav class="learn-links" id="learnLinks" aria-label="About ON369">
-    <a href="/about/" target="_blank" rel="noopener">About ON369</a><a href="/features/" target="_blank" rel="noopener">Features</a><a href="/how-it-works/" target="_blank" rel="noopener">How it works</a><a href="/use-cases/" target="_blank" rel="noopener">Use cases</a><a href="/faq/" target="_blank" rel="noopener">FAQ</a><a href="/blog/" target="_blank" rel="noopener">Blog</a><a href="/privacy/" target="_blank" rel="noopener">Privacy</a><a href="/terms/" target="_blank" rel="noopener">Terms</a>
-  </nav>
-  <button type="button" class="btn-action" id="replayGuideBtn" data-tour="help-trigger" aria-haspopup="true">Help &amp; tutorials</button>
   <button type="button" class="btn-reset" id="resetDefaultsBtn">Reset to defaults</button>
   </div>
 </div>
@@ -380,7 +381,7 @@
 <div id="windowLayer"></div>
 <div id="taskbar" role="toolbar" aria-label="Open windows"></div>
 
-<div id="fab" data-tour="add" role="button" tabindex="0" title="Add\u2026" aria-label="Add a bookmark, folder, app or widget">
+<div id="fab" data-tour="add" role="button" tabindex="0" title="Add…" aria-label="Add a bookmark, folder, app or widget">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
 </div>
 
@@ -503,79 +504,79 @@
     </div>
   </div>
 </div>
-<script defer src="js/core/config.js?v=55"></script>
-<script defer src="js/core/event-bus.js?v=55"></script>
-<script defer src="js/core/app-manager.js?v=55"></script>
-<script defer src="js/models/items.js?v=55"></script>
-<script defer src="js/data/store.js?v=55"></script>
-<script defer src="js/data/app-catalog.js?v=55"></script>
-<script defer src="js/state/state.js?v=55"></script>
-<script defer src="js/state/persistence.js?v=55"></script>
-<script defer src="js/state/undo.js?v=55"></script>
-<script defer src="js/state/bootstrap.js?v=55"></script>
-<script defer src="js/ui/dom-refs.js?v=55"></script>
-<script defer src="js/ui/fonts.js?v=55"></script>
-<script defer src="js/ui/themes.js?v=55"></script>
-<script defer src="js/ui/appearance.js?v=55"></script>
-<script defer src="js/services/media-store.js?v=55"></script>
-<script defer src="js/ui/wallpapers.js?v=55"></script>
-<script defer src="js/ui/clock-calendar.js?v=55"></script>
-<script defer src="js/ui/glyphs.js?v=55"></script>
-<script defer src="js/webtop/grid.js?v=55"></script>
-<script defer src="js/services/web-app-enrichment.js?v=55"></script>
-<script defer src="js/webtop/render.js?v=55"></script>
-<script defer src="js/webtop/widgets.js?v=55"></script>
-<script defer src="js/webtop/clock-widgets.js?v=55"></script>
-<script defer src="js/webtop/recents-widget.js?v=55"></script>
-<script defer src="js/webtop/tile-widgets.js?v=55"></script>
-<script defer src="js/webtop/private-webtops.js?v=55"></script>
-<script defer src="js/webtop/webtops.js?v=55"></script>
-<script defer src="js/webtop/boards.js?v=55"></script>
-<script defer src="js/webtop/market-tiles.js?v=55"></script>
-<script defer src="js/webtop/app-widgets.js?v=55"></script>
-<script defer src="js/webtop/selection.js?v=55"></script>
-<script defer src="js/webtop/clipboard.js?v=55"></script>
-<script defer src="js/webtop/move-to-folder.js?v=55"></script>
-<script defer src="js/webtop/icon-events.js?v=55"></script>
-<script defer src="js/webtop/delete.js?v=55"></script>
-<script defer src="js/webtop/rubber-band.js?v=55"></script>
-<script defer src="js/webtop/context-menus.js?v=55"></script>
-<script defer src="js/ui/confirm-dialog.js?v=55"></script>
-<script defer src="js/ui/banners.js?v=55"></script>
-<script defer src="js/ui/popups.js?v=55"></script>
-<script defer src="js/ui/user-note.js?v=55"></script>
-<script defer src="js/ui/webapp-picker.js?v=55"></script>
-<script defer src="js/ui/modals.js?v=55"></script>
-<script defer src="js/services/clipboard-url.js?v=55"></script>
-<script defer src="js/services/extension-promo.js?v=55"></script>
-<script defer src="js/services/tab-groups.js?v=55"></script>
-<script defer src="js/services/weather.js?v=55"></script>
-<script defer src="js/windows/window-manager.js?v=55"></script>
-<script defer src="js/ui/app-picker.js?v=55"></script>
-<script defer src="js/ui/command-palette.js?v=55"></script>
-<script defer src="js/ui/scenes.js?v=55"></script>
-<script defer src="js/services/bookmark-import.js?v=55"></script>
-<script defer src="js/services/bookmark-export.js?v=55"></script>
-<script defer src="js/apps/calculator.js?v=55"></script>
-<script defer src="js/apps/notes.js?v=55"></script>
-<script defer src="js/apps/todo.js?v=55"></script>
-<script defer src="js/apps/clock.js?v=55"></script>
-<script defer src="js/apps/calendar.js?v=55"></script>
-<script defer src="js/apps/link-checker.js?v=55"></script>
-<script defer src="js/ui/tour.js?v=55"></script>
-<script defer src="js/ui/search-bar.js?v=55"></script>
-<script defer src="js/ui/touch-long-press.js?v=55"></script>
-<script defer src="js/services/backup-crypto.js?v=55"></script>
-<script defer src="js/services/cloud-backup.js?v=55"></script>
-<script defer src="js/services/community-apps.js?v=55"></script>
-<script defer src="js/services/file-backup.js?v=55"></script>
-<script defer src="js/services/backup-reminder.js?v=55"></script>
-<script defer src="js/services/share-target.js?v=55"></script>
-<script defer src="js/services/usage.js?v=55"></script>
-<script defer src="js/services/markdown.js?v=55"></script>
-<script defer src="js/services/reminders.js?v=55"></script>
-<script defer src="js/main.js?v=55"></script>
-<script defer src="js/sw-register.js?v=55"></script>
+<script defer src="js/core/config.js?v=56"></script>
+<script defer src="js/core/event-bus.js?v=56"></script>
+<script defer src="js/core/app-manager.js?v=56"></script>
+<script defer src="js/models/items.js?v=56"></script>
+<script defer src="js/data/store.js?v=56"></script>
+<script defer src="js/data/app-catalog.js?v=56"></script>
+<script defer src="js/state/state.js?v=56"></script>
+<script defer src="js/state/persistence.js?v=56"></script>
+<script defer src="js/state/undo.js?v=56"></script>
+<script defer src="js/state/bootstrap.js?v=56"></script>
+<script defer src="js/ui/dom-refs.js?v=56"></script>
+<script defer src="js/ui/fonts.js?v=56"></script>
+<script defer src="js/ui/themes.js?v=56"></script>
+<script defer src="js/ui/appearance.js?v=56"></script>
+<script defer src="js/services/media-store.js?v=56"></script>
+<script defer src="js/ui/wallpapers.js?v=56"></script>
+<script defer src="js/ui/clock-calendar.js?v=56"></script>
+<script defer src="js/ui/glyphs.js?v=56"></script>
+<script defer src="js/webtop/grid.js?v=56"></script>
+<script defer src="js/services/web-app-enrichment.js?v=56"></script>
+<script defer src="js/webtop/render.js?v=56"></script>
+<script defer src="js/webtop/widgets.js?v=56"></script>
+<script defer src="js/webtop/clock-widgets.js?v=56"></script>
+<script defer src="js/webtop/recents-widget.js?v=56"></script>
+<script defer src="js/webtop/tile-widgets.js?v=56"></script>
+<script defer src="js/webtop/private-webtops.js?v=56"></script>
+<script defer src="js/webtop/webtops.js?v=56"></script>
+<script defer src="js/webtop/boards.js?v=56"></script>
+<script defer src="js/webtop/market-tiles.js?v=56"></script>
+<script defer src="js/webtop/app-widgets.js?v=56"></script>
+<script defer src="js/webtop/selection.js?v=56"></script>
+<script defer src="js/webtop/clipboard.js?v=56"></script>
+<script defer src="js/webtop/move-to-folder.js?v=56"></script>
+<script defer src="js/webtop/icon-events.js?v=56"></script>
+<script defer src="js/webtop/delete.js?v=56"></script>
+<script defer src="js/webtop/rubber-band.js?v=56"></script>
+<script defer src="js/webtop/context-menus.js?v=56"></script>
+<script defer src="js/ui/confirm-dialog.js?v=56"></script>
+<script defer src="js/ui/banners.js?v=56"></script>
+<script defer src="js/ui/popups.js?v=56"></script>
+<script defer src="js/ui/user-note.js?v=56"></script>
+<script defer src="js/ui/webapp-picker.js?v=56"></script>
+<script defer src="js/ui/modals.js?v=56"></script>
+<script defer src="js/services/clipboard-url.js?v=56"></script>
+<script defer src="js/services/extension-promo.js?v=56"></script>
+<script defer src="js/services/tab-groups.js?v=56"></script>
+<script defer src="js/services/weather.js?v=56"></script>
+<script defer src="js/windows/window-manager.js?v=56"></script>
+<script defer src="js/ui/app-picker.js?v=56"></script>
+<script defer src="js/ui/command-palette.js?v=56"></script>
+<script defer src="js/ui/scenes.js?v=56"></script>
+<script defer src="js/services/bookmark-import.js?v=56"></script>
+<script defer src="js/services/bookmark-export.js?v=56"></script>
+<script defer src="js/apps/calculator.js?v=56"></script>
+<script defer src="js/apps/notes.js?v=56"></script>
+<script defer src="js/apps/todo.js?v=56"></script>
+<script defer src="js/apps/clock.js?v=56"></script>
+<script defer src="js/apps/calendar.js?v=56"></script>
+<script defer src="js/apps/link-checker.js?v=56"></script>
+<script defer src="js/ui/tour.js?v=56"></script>
+<script defer src="js/ui/search-bar.js?v=56"></script>
+<script defer src="js/ui/touch-long-press.js?v=56"></script>
+<script defer src="js/services/backup-crypto.js?v=56"></script>
+<script defer src="js/services/cloud-backup.js?v=56"></script>
+<script defer src="js/services/community-apps.js?v=56"></script>
+<script defer src="js/services/file-backup.js?v=56"></script>
+<script defer src="js/services/backup-reminder.js?v=56"></script>
+<script defer src="js/services/share-target.js?v=56"></script>
+<script defer src="js/services/usage.js?v=56"></script>
+<script defer src="js/services/markdown.js?v=56"></script>
+<script defer src="js/services/reminders.js?v=56"></script>
+<script defer src="js/main.js?v=56"></script>
+<script defer src="js/sw-register.js?v=56"></script>
 
 <!-- Structured data for search engines and AI assistants (schema.org) -->
 <script type="application/ld+json">

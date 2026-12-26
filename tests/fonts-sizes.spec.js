@@ -5,18 +5,17 @@ const { test, expect, addBookmarks } = require("./fixtures");
 const stubFontServers = (page) => page.route(/fonts\.googleapis\.com|api\.fontshare\.com/, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "" }));
 const css = (page, sel, prop) => page.evaluate(([s, p]) => parseFloat(getComputedStyle(document.querySelector(s))[p]) || getComputedStyle(document.querySelector(s))[p], [sel, prop]);
 const rootVar = (page, name) => page.evaluate((n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)), name);
-const openLook = async (page) => { await page.evaluate(() => document.getElementById("settingsBtn").click()); await expect(page.locator("#fontSelect")).toBeVisible(); };
+const openLook = async (page) => { await page.evaluate(() => document.getElementById("settingsBtn").click()); await page.locator('#settingsTabs [data-tab="type"]').click(); await expect(page.locator("#fontSelect")).toBeVisible(); };
 
-test("the Look tab has the font settings right after the themes, then font size, then icon size and the reset button", async ({ openApp }) => {
+test("the Display tab has the font first, then text size, then icon size and the reset button", async ({ openApp }) => {
   const page = await openApp("laptop");
-  const order = await page.evaluate(() => [...document.querySelectorAll('[data-pane="look"] > *')].map((e) => e.id || e.className.split(" ")[0]));
-  const at = (x) => order.indexOf(x);
-  expect(at("themeGrid")).toBeGreaterThan(-1);
-  expect(at("fontSelect")).toBe(at("themeGrid") + 2);   // the "Font" label sits between
-  const ids = await page.evaluate(() => [...document.querySelectorAll('[data-pane="look"] [id]')].map((e) => e.id));
+  const ids = await page.evaluate(() => [...document.querySelectorAll('[data-pane="type"] [id]')].map((e) => e.id));
+  expect(ids.indexOf("fontSelect")).toBeGreaterThan(-1);
   expect(ids.indexOf("fontSelect")).toBeLessThan(ids.indexOf("fontSizeRange"));
   expect(ids.indexOf("fontSizeRange")).toBeLessThan(ids.indexOf("iconSizeRange"));
   expect(ids.indexOf("iconSizeRange")).toBeLessThan(ids.indexOf("resetScreenSize"));
+  const look = await page.evaluate(() => [...document.querySelectorAll('[data-pane="look"] [id]')].map((e) => e.id));
+  expect(look).toEqual(expect.arrayContaining(["modeSeg", "themeGrid", "sceneList"]));
 });
 
 test("there is a good choice of fonts, in groups", async ({ openApp }) => {
@@ -105,7 +104,7 @@ test("Reset screen size puts icon size and font size back to 100% and nothing el
   await addBookmarks(page, ["Alpha"]);
   await openLook(page);
   await page.evaluate(() => { setIconScale(0.3); setFontScale(1.3); setFontFamily("default"); });
-  await page.getByRole("button", { name: "Reset screen size" }).click();
+  await page.getByRole("button", { name: "Reset sizes" }).click();
   await expect(page.locator("#iconSizeReadout")).toHaveText("100%");
   await expect(page.locator("#fontSizeReadout")).toHaveText("100%");
   expect(await page.evaluate(() => [state.iconScale, state.fontScale, state.icons.some((i) => i.label === "Alpha")])).toEqual([1, 1, true]);

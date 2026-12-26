@@ -34,9 +34,7 @@ function applyUserNote(){
   userNoteCount.textContent = `${n.text.length}/${USER_NOTE_MAX}`;
   noteShowToggle.classList.toggle("on", n.visible); noteShowToggle.setAttribute("aria-checked", String(n.visible));
   notePlace.querySelectorAll("button").forEach(b=> b.classList.toggle("on", n.visible && b.dataset.pos === n.position && b.dataset.align === n.align));
-  notePlaceHint.textContent = n.position === "top" && narrow
-    ? "This screen is too narrow for the top bar, so your usernote is shown in the footer."
-    : n.position === "top" ? "Left starts right after the logo, or at the edge if the logo is hidden." : "The footer sits between the item count and the + button.";
+  notePlaceHint.textContent = n.position === "top" && narrow ? "This screen is too narrow for the top bar, so your note is shown in the footer." : "";
 }
 
 /* Runs once at startup (see main.js). */

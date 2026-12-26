@@ -125,7 +125,7 @@ function updateModeControl(){
   const mode = effectiveMode(), chosen = state.colorMode === "auto" ? "auto" : mode;
   document.querySelectorAll("#modeSeg button").forEach(b=>{ const on = b.dataset.mode === chosen; b.classList.toggle("active", on); b.setAttribute("aria-checked", String(on)); });
   const note = document.getElementById("modeNote");
-  if(note) note.textContent = state.colorMode === "auto" ? `Following your device: ${mode} right now.` : "Every theme has a light and a dark look.";
+  if(note) note.textContent = state.colorMode === "auto" ? `Following your device: ${mode} right now.` : "";
 }
 
 function renderThemeCards(){

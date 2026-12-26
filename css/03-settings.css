@@ -247,7 +247,7 @@
   .note-count{ font-size: calc(11px * var(--fs, 1)); opacity:.55; font-family:var(--font-mono); }
 
   /* settings tabs */
-  .settings-tabs{ display:flex; gap:2px; margin:0 0 14px; padding:3px; background:var(--bg-0); border-radius:10px; overflow-x:auto; }
+  .settings-tabs{ display:flex; gap:2px; scrollbar-width:none; margin:0 0 14px; padding:3px; background:var(--bg-0); border-radius:10px; overflow-x:auto; }
   .stab{ flex:1; border:none; background:transparent; color:var(--text-secondary); font:600 11px var(--font-body); padding:7px 7px; border-radius:8px; cursor:pointer; white-space:nowrap; }
   .stab:hover{ color:var(--text-primary); }
   .stab.active{ background:var(--bg-1); color:var(--text-primary); box-shadow:0 1px 3px rgba(0,0,0,.25); }
@@ -289,3 +289,17 @@
 .scene-save{ display:flex; gap:6px; align-items:center; margin-bottom:6px; }
 .scene-input{ flex:1; min-width:0; padding:7px 9px; min-height:36px; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-0); color:var(--text-primary); font-family:inherit; font-size: calc(12px * var(--fs, 1)); }
 .scene-save .btn-action{ flex:none; width:auto; margin:0; white-space:nowrap; min-height:36px; }
+
+/* ---------- Settings: info (i) buttons and short explanations ---------- */
+.info-btn{ display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; margin:-9px 0 -9px 2px; padding:0; border:0; background:none; vertical-align:middle; cursor:pointer; text-transform:none; letter-spacing:0; color:var(--text-tertiary); }
+.info-btn span{ display:flex; align-items:center; justify-content:center; width:16px; height:16px; border:1.5px solid currentColor; border-radius:50%; font:italic 700 10px/1 Georgia, "Times New Roman", serif; }
+.info-btn:hover, .info-btn[aria-expanded="true"]{ color:var(--accent); }
+.info-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:-4px; border-radius:50%; }
+.info-text{ margin:0 0 12px; padding:9px 11px; background:var(--bg-0); border:1px solid var(--border); border-radius:10px; font-size:calc(12px * var(--fs, 1)); line-height:1.45; color:var(--text-secondary); text-transform:none; letter-spacing:0; font-weight:400; }
+.info-text[hidden]{ display:none; }
+.row-sub:empty{ display:none; }
+.spane > .btn-action{ margin-bottom:12px; }
+.spane > .btn-reset{ margin-top:14px; }
+.pop-hint{ display:none; }
+.spane > .pop-label:not(:first-child), .spane > .scene-list + .scene-save{ margin-top:16px; }
+.spane > .scene-list + .scene-save{ margin-top:8px; }
