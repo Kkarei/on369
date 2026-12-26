@@ -10,13 +10,14 @@ const openGames = async (page) => {
 };
 const play369 = async (page) => { await openGames(page); await page.locator('.gm-card[data-id="369"]').click(); await expect(page.locator("#g3Card")).toBeVisible(); };
 const playPairs = async (page) => { await openGames(page); await page.locator('.gm-card[data-id="pairs"]').click(); await expect(page.locator("#gpGrid")).toBeVisible(); };
-// Make 369 show a chosen number right now, then (optionally) tap.
-const show = async (page, n) => {
-  await page.evaluate((n) => { g3.n = n - 1; g3.showing = false; g3.nextAt = 0; }, n);
-  await page.waitForFunction((n) => g3 && g3.showing && g3.n === n, n);
+// Make 369 show a chosen string right now.
+const show = async (page, text) => {
+  await page.evaluate((t) => { g3.force = t; g3.showing = false; g3.nextAt = 0; }, text);
+  await page.waitForFunction((t) => g3 && g3.showing && g3.text === t, text);
 };
 const tap = (page) => page.keyboard.press("Space");
 const g3get = (page, k) => page.evaluate((k) => g3[k], k);
+const letPass = async (page) => { const t = await g3get(page, "text"); await page.evaluate(() => { gameClockOffset += 8000; }); await page.waitForFunction((t) => !g3.showing || g3.text !== t, t); };
 
 test("Games is in Settings > More; the Games screen shows 369 and Pairs; the logo flips; Esc closes and the focus returns", async ({ openApp }) => {
   const page = await openApp("laptop");
@@ -62,60 +63,116 @@ test("back goes to the Games screen, Esc in a game goes back too, and nothing ke
   expect(await page.evaluate(() => [gameRun, g3, gp])).toEqual([null, null, null]);
 });
 
-test("369: a right tap on 3, 6, 9, 13, 16 flips the card, lights O N 3 6 9 in order, and starts a faster round", async ({ openApp }) => {
+test("369: right taps flip the card, light O N 3 6 9 in order, and start the next level", async ({ openApp }) => {
   const page = await openApp("laptop");
   await play369(page);
-  await expect(page.locator("#gameTitle")).toHaveText("Round 1 · Calm");
+  await expect(page.locator("#gameTitle")).toHaveText("Level 1 · Calm");
   let i = 0;
-  for (const n of [3, 6, 9, 13]) {
-    await show(page, n); await tap(page); i++;
+  for (const t of ["12345", "24678", "12579", "11311"]) {
+    await show(page, t); await tap(page); i++;
     await expect(page.locator("#g3Card")).toHaveClass(/up/);
-    await expect(page.locator(".game-word .g-l.on")).toHaveCount(i);
+    await expect(page.locator("#gameLogo .g-l.on")).toHaveCount(i);
     expect(await g3get(page, "lit")).toBe(i);
   }
-  await show(page, 16); await tap(page);
+  await show(page, "15162"); await tap(page);
   await expect(page.locator("#gameOverlay")).toHaveClass(/game-win/);
-  await expect(page.locator("#gameTitle")).toHaveText("Round 2 · Warm", { timeout: 4000 });
+  await expect(page.locator("#gameTitle")).toHaveText("Level 2 · Calm", { timeout: 4000 });
+  expect(await g3get(page, "lit")).toBe(0);
+  await expect(page.locator("#g3Note")).toContainText("Level up! Level 2");
+  await expect(page.locator("#g3Note")).toContainText("6 characters");
+  await expect(page.locator("#g3Note")).toHaveClass(/show/);
+});
+
+test("369: strings are random, start at 5 digits and grow by one digit per level; letters only from level 5", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  const r = await page.evaluate(() => {
+    const out = { digits: [], letters: [] };
+    for (let n = 1; n <= 8; n++) { const L = g3Level(n); out.digits.push(L.digits); out.letters.push(L.letters); }
+    const sample = (n) => { const L = g3Level(n), list = []; for (let i = 0; i < 400; i++) list.push(g3Make(L)); return list; };
+    const l1 = sample(1), l6 = sample(6);
+    out.l1 = { len: [...new Set(l1.map((x) => x.length))], bad: l1.filter((x) => /[^1-9]/.test(x) || /0/.test(x)).length, tap: l1.filter((x) => g3Needs(x, false)).length / l1.length, uniq: new Set(l1).size };
+    out.l6 = { len: [...new Set(l6.map((x) => x.length))], alpha: [...new Set(l6.map((x) => x.replace(/[^A-Za-z]/g, "").length))], zero: l6.filter((x) => /[0Il]/.test(x)).length, tap: l6.filter((x) => g3Needs(x, true)).length / l6.length,
+      onSeen: ["O", "o", "N", "n"].every((c) => l6.some((x) => x.includes(c))) };
+    return out;
+  });
+  expect(r.digits).toEqual([5, 6, 7, 8, 9, 10, 10, 10]);
+  expect(r.letters).toEqual([0, 0, 0, 0, 2, 2, 3, 3]);
+  expect(r.l1.len).toEqual([5]); expect(r.l1.bad).toBe(0); expect(r.l1.uniq).toBeGreaterThan(300);
+  expect(r.l1.tap).toBeGreaterThan(0.35); expect(r.l1.tap).toBeLessThan(0.65);
+  expect(r.l6.len).toEqual([10]); expect(r.l6.alpha).toEqual([2]); expect(r.l6.zero).toBe(0);
+  expect(r.l6.tap).toBeGreaterThan(0.35); expect(r.l6.tap).toBeLessThan(0.7);
+  expect(r.l6.onSeen).toBe(true);
+  const first = await g3get(page, "text");
+  await page.waitForFunction(() => g3.showing);
+  expect((await g3get(page, "text")).length).toBe(5);
+  expect(first === "" || first.length === 5).toBe(true);
+});
+
+test("369: strings without a 3, 6 or 9 pass quietly; tapping one is a miss that costs nothing in the early levels", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  await show(page, "12345"); await tap(page);
+  expect(await g3get(page, "lit")).toBe(1);
+  await show(page, "12457");
+  await letPass(page);
+  expect(await g3get(page, "misses")).toBe(0);
+  await show(page, "12457"); await tap(page);
+  await expect(page.locator("#g3Card")).toHaveClass(/g3-miss/);
+  expect(await g3get(page, "lit")).toBe(1);
+  expect(await g3get(page, "level")).toBe(1);
+  await show(page, "1245O"); await tap(page);                                    // a letter O does not count yet
+  expect(await g3get(page, "lit")).toBe(1);
+});
+
+test("369: from level 5 the letters O and N count, big or small, and the rule line says so", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  await expect(page.locator("#g3Rule")).toHaveText("Tap if the number has a 3, 6 or 9.");
+  await page.evaluate(() => { g3.level = 5; g3View(""); });
+  await expect(page.locator("#g3Rule")).toContainText("letter O or N (big or small)");
+  let lit = 0;
+  for (const t of ["1245abcdO", "1245abcdo", "1245abcdN", "1245abcdn"]) {
+    await show(page, t); await tap(page); lit++;
+    expect(await g3get(page, "lit")).toBe(lit);
+  }
+  await page.evaluate(() => { g3.lit = 0; });
+  await show(page, "1245abcdm"); await tap(page);                                // m is not N
   expect(await g3get(page, "lit")).toBe(0);
 });
 
-test("369: other numbers pass quietly, but tapping one is a miss that costs nothing in calm rounds", async ({ openApp }) => {
+test("369: from level 5 a mistake drops a letter, two in a row go down a level, and a note says what changed", async ({ openApp }) => {
   const page = await openApp("laptop");
   await play369(page);
-  await show(page, 3); await tap(page);
-  expect(await g3get(page, "lit")).toBe(1);
-  await show(page, 4);
-  await page.evaluate(() => { gameClockOffset += 5000; });                      // let 4 pass
-  await page.waitForFunction(() => !g3.showing || g3.n !== 4);
-  expect(await g3get(page, "misses")).toBe(0);
-  await show(page, 5); await tap(page);                                         // 5 has no 3, 6 or 9
-  await expect(page.locator("#g3Card")).toHaveClass(/g3-miss/);
-  expect(await g3get(page, "lit")).toBe(1);
-  expect(await g3get(page, "round")).toBe(0);
-});
-
-test("369: missing a 3, 6 or 9 is a miss; in Charged rounds it drops a letter, and two in a row ease back", async ({ openApp }) => {
-  const page = await openApp("laptop");
-  await play369(page);
-  await page.evaluate(() => { g3.round = 2; g3.lit = 3; g3.streak = 3; });
-  await show(page, 13);
-  await page.evaluate(() => { gameClockOffset += 5000; });                      // let 13 pass
-  await page.waitForFunction(() => g3.lit === 2);
+  await page.evaluate(() => { g3.level = 5; g3.lit = 3; g3.streak = 3; g3View(""); });
+  await show(page, "12345abcd"); await letPass(page);
+  expect(await g3get(page, "lit")).toBe(2);
   expect(await g3get(page, "streak")).toBe(0);
-  await show(page, 16);
-  await page.evaluate(() => { gameClockOffset += 5000; });
-  await page.waitForFunction(() => g3.round === 1);
-  await expect(page.locator("#gameTitle")).toHaveText("Round 2 · Warm");
-  await expect(page.locator("#gameLive")).toContainText("Easing back");
+  await show(page, "12345abcd"); await letPass(page);
+  await page.waitForFunction(() => g3.level === 4);
+  await expect(page.locator("#gameTitle")).toHaveText("Level 4 · Warm");
+  await expect(page.locator("#g3Note")).toContainText("Level down: back to level 4");
+  await expect(page.locator("#g3Note")).toContainText("No letters for now");
+  await expect(page.locator("#g3Rule")).toHaveText("Tap if the number has a 3, 6 or 9.");
 });
 
-test("369: the best streak is kept, shown on the Games screen and survives a reload; the hint goes after the first hit", async ({ openApp }) => {
+test("369: going up to level 5 announces the new letter rule", async ({ openApp }) => {
   const page = await openApp("laptop");
   await play369(page);
-  await expect(page.locator("#g3Hint")).toBeVisible();
-  await show(page, 3); await tap(page);
-  await show(page, 6); await tap(page);
-  await expect(page.locator("#g3Hint")).toBeHidden();
+  await page.evaluate(() => { g3.level = 4; g3.lit = 4; g3View(""); });
+  await show(page, "12345"); await tap(page);
+  await expect(page.locator("#gameTitle")).toHaveText("Level 5 · Charged", { timeout: 4000 });
+  await expect(page.locator("#g3Note")).toContainText("Level up! Level 5");
+  await expect(page.locator("#g3Note")).toContainText("letter O or N, big or small");
+  await expect(page.locator("#gameLive")).toContainText("Level 5");
+});
+
+test("369: the best streak is kept, shown on the Games screen and survives a reload", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  await expect(page.locator("#g3Rule")).toBeVisible();
+  await show(page, "12345"); await tap(page);
+  await show(page, "24678"); await tap(page);
   await expect(page.locator("#gameBestEl")).toHaveText("Best 2");
   await page.keyboard.press("Escape");
   await expect(page.locator('.gm-card[data-id="369"] .gm-best')).toHaveText("Best streak 2");
@@ -123,6 +180,92 @@ test("369: the best streak is kept, shown on the Games screen and survives a rel
   await openGames(page);
   await expect(page.locator('.gm-card[data-id="369"] .gm-best')).toHaveText("Best streak 2");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best["369"])).toBe(2);
+});
+
+test("the ON369 logo is at the top of both games, above the play area, and is hidden on the Games screen", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await openGames(page);
+  await expect(page.locator("#gameLogo")).toBeHidden();
+  await page.locator('.gm-card[data-id="369"]').click();
+  await expect(page.locator("#gameLogo")).toBeVisible();
+  await expect(page.locator("#gameLogo .g-l")).toHaveCount(5);
+  await expect(page.locator("#gameLogo .g-l.on")).toHaveCount(0);
+  await show(page, "12345"); await tap(page);
+  await expect(page.locator("#gameLogo .g-l.on")).toHaveCount(1);          // in 369 the logo shows your progress
+  const logo = await page.locator("#gameLogo").boundingBox(), card = await page.locator("#g3Card").boundingBox();
+  expect(logo.y + logo.height).toBeLessThanOrEqual(card.y);
+  await page.locator("#gameMenuBtn").click();
+  await expect(page.locator("#gameLogo")).toBeHidden();
+  await page.locator('.gm-card[data-id="pairs"]').click();
+  await expect(page.locator("#gameLogo")).toBeVisible();
+  await expect(page.locator("#gameLogo .g-l.on")).toHaveCount(5);
+  const l2 = await page.locator("#gameLogo").boundingBox(), grid = await page.locator("#gpGrid").boundingBox();
+  expect(l2.y + l2.height).toBeLessThanOrEqual(grid.y);
+});
+
+test("How to play: an icon before the sound button, a tooltip on hover, and the instructions on click", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await openGames(page);
+  await expect(page.locator("#gameHelpBtn")).toBeHidden();                  // nothing to explain on the Games screen
+  await page.locator('.gm-card[data-id="369"]').click();
+  const help = page.locator("#gameHelpBtn");
+  await expect(help).toBeVisible();
+  await expect(help).toHaveAttribute("aria-label", "How to play");
+  const order = await page.evaluate(() => [...document.querySelectorAll(".game-bar button")].filter((b) => !b.hidden).map((b) => b.id));
+  expect(order.indexOf("gameHelpBtn")).toBe(order.indexOf("gameSound") - 1);
+  await help.hover();
+  const tip = await help.evaluate((e) => { const c = getComputedStyle(e, "::after"); return { text: c.content, opacity: c.opacity }; });
+  expect(tip.text).toBe('"How to play"');
+  await expect.poll(() => help.evaluate((e) => getComputedStyle(e, "::after").opacity)).toBe("1");
+  await help.click();
+  const panel = page.locator("#gameHelp");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator("h2")).toHaveText("How to play 369");
+  await expect(panel.locator("li")).toHaveCount(6);
+  await expect(panel).toContainText("Tap (click, or press Space) if it has a 3, 6 or 9");
+  expect(await page.evaluate(() => g3.paused > 0)).toBe(true);              // the game waits while you read
+  await page.keyboard.press("Escape");                                       // Esc closes the help, not the game
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#g3Card")).toBeVisible();
+  expect(await page.evaluate(() => g3.paused)).toBe(0);
+  await expect(help).toBeFocused();
+  await help.click();
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(panel).toBeHidden();
+});
+
+test("How to play 369 follows the level (letters are mentioned once they are in the game), and Pairs has its own", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  await page.locator("#gameHelpBtn").click();
+  await expect(page.locator("#gameHelp")).not.toContainText("letter O or N");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { g3.level = 5; });
+  await page.locator("#gameHelpBtn").click();
+  await expect(page.locator("#gameHelp")).toContainText("letter O or N, big or small");
+  await page.keyboard.press("Escape");
+  await page.locator("#gameMenuBtn").click();
+  await page.locator('.gm-card[data-id="pairs"]').click();
+  await page.locator("#gameHelpBtn").click();
+  await expect(page.locator("#gameHelp h2")).toHaveText("How to play Pairs");
+  await expect(page.locator("#gameHelp li")).toHaveCount(5);
+  await expect(page.locator("#gameHelp")).toContainText("no timer");
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.locator("#gpGrid")).toBeVisible();
+});
+
+test("Settings: the Help & tutorials and Games buttons have their own icons and keep their names", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await page.locator("#settingsBtn").click();
+  await page.locator('#settingsTabs [data-tab="more"]').click();
+  const help = page.getByRole("button", { name: "Help & tutorials" }), games = page.getByRole("button", { name: "Games" });
+  await expect(help.locator("svg")).toBeVisible();
+  await expect(games.locator("svg")).toBeVisible();
+  const [a, b] = await Promise.all([help.locator("svg").evaluate((e) => e.innerHTML), games.locator("svg").evaluate((e) => e.innerHTML)]);
+  expect(a).not.toBe(b);
+  await expect(help.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  await games.click();
+  await expect(page.locator(".gm-list")).toBeVisible();
 });
 
 test("Pairs: starts with 6 cards; a match stays lit, a mismatch flips back, and no card can be flipped twice", async ({ openApp }) => {
@@ -226,7 +369,11 @@ for (const device of ["phone320", "phone390", "tablet", "laptop"]) {
     expect(await noScroll()).toBe(true);
     expect((await page.locator("#gameClose").boundingBox()).height).toBeGreaterThanOrEqual(32);
     await page.locator('.gm-card[data-id="369"]').click();
-    await inside("#g3Card, .game-word, #gameMenuBtn");
+    await inside("#g3Card, #gameLogo, #gameMenuBtn, #gameHelpBtn, #g3Rule");
+    await page.evaluate(() => { g3.level = 8; g3View(""); });
+    await show(page, "1245abcdOh");                                                // the longest string, at a high level
+    const nb = await page.locator("#g3Num").boundingBox(), cb = await page.locator("#g3Card").boundingBox();
+    expect(nb.x).toBeGreaterThanOrEqual(cb.x - 1); expect(nb.x + nb.width).toBeLessThanOrEqual(cb.x + cb.width + 1);
     expect(await noScroll()).toBe(true);
     await page.locator("#gameMenuBtn").click();
     await page.locator('.gm-card[data-id="pairs"]').click();
@@ -243,7 +390,7 @@ test("with reduced motion the flips still show the face (no animation needed)", 
   const page = await openApp("laptop");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await play369(page);
-  await show(page, 3); await tap(page);
+  await show(page, "12345"); await tap(page);
   await expect(page.locator("#g3Card .g3-back")).toBeVisible();
   await expect(page.locator("#g3Card .g3-front")).toBeHidden();
 });
@@ -251,7 +398,7 @@ test("with reduced motion the flips still show the face (no animation needed)", 
 test("a click or tap anywhere on 369 plays", async ({ openApp }) => {
   const page = await openApp("laptop");
   await play369(page);
-  await show(page, 3);
+  await show(page, "12345");
   await page.mouse.click(60, 500);
   expect(await g3get(page, "lit")).toBe(1);
 });

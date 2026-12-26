@@ -85,22 +85,31 @@ function gameBuild(){
   el.innerHTML =
     '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gGrad" x1="0" y1="104.5" x2="192" y2="104.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#12142e"/><stop offset="1" stop-color="#0a7156"/></linearGradient></defs></svg>' +
     '<div class="game-bar">' +
-      '<button type="button" class="game-btn" id="gameMenuBtn" hidden>\u2039 Games</button>' +
+      '<button type="button" class="game-btn" id="gameMenuBtn" aria-label="Back to Games" hidden>\u2039<span class="lbl"> Games</span></button>' +
       '<span class="game-round" id="gameTitle">Games</span><span class="game-best" id="gameBestEl"></span>' +
-      '<button type="button" class="game-btn" id="gameSound" aria-pressed="false"></button>' +
+      '<button type="button" class="game-btn game-icon" id="gameHelpBtn" data-tip="How to play" aria-label="How to play" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1.1-1.3 2"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/></svg></button>' +
+      '<button type="button" class="game-btn" id="gameSound" aria-label="Sound" aria-pressed="false"></button>' +
       '<button type="button" class="game-btn game-close" id="gameClose" aria-label="Close the games">\u00D7</button>' +
     '</div>' +
     '<div class="game-online" id="gameOnline" hidden><span>You are back online.</span> <button type="button" class="game-btn" id="gameBack">Back to your webtop</button></div>' +
+    '<div class="game-logo" id="gameLogo" hidden>' + gameSvgWord(5) + '</div>' +
     '<div class="game-body" id="gameBody"></div>' +
+    '<div class="game-help" id="gameHelp" hidden></div>' +
     '<div class="game-live" id="gameLive" aria-live="polite"></div>';
   document.body.appendChild(el);
 
   el.addEventListener("keydown", (e)=>{
-    if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if(gameRun && gameRun.cur && gameRun.cur.id !== "menu") gameMenu(); else gameClose(); }
+    if(e.key === "Escape"){
+      e.preventDefault(); e.stopPropagation();
+      if(gameRun && gameRun.helpOpen) gameHideHelp();
+      else if(gameRun && gameRun.cur && gameRun.cur.id !== "menu") gameMenu();
+      else gameClose();
+    }
   });
   document.getElementById("gameClose").addEventListener("click", gameClose);
   document.getElementById("gameBack").addEventListener("click", gameClose);
   document.getElementById("gameMenuBtn").addEventListener("click", gameMenu);
+  document.getElementById("gameHelpBtn").addEventListener("click", gameShowHelp);
   document.getElementById("gameSound").addEventListener("click", ()=>{
     const s = gameLoad(); s.sound = !s.sound; gameStore(); gameShowSound();
     if(s.sound) gameBeep(523, 160, "sine", 0.1);
@@ -110,7 +119,9 @@ function gameBuild(){
 
 function gameShowSound(){
   const b = document.getElementById("gameSound"), on = gameLoad().sound;
-  b.textContent = on ? "Sound on" : "Sound off";
+  b.textContent = "";
+  const lbl = document.createElement("span"); lbl.className = "lbl"; lbl.textContent = "Sound ";
+  b.append(lbl, on ? "on" : "off");
   b.setAttribute("aria-pressed", on ? "true" : "false");
 }
 
@@ -125,6 +136,41 @@ function gameLevelClass(n){                 // 1 calm ... 4 intense: changes the
   const el = gameRun.el;
   ["game-r1", "game-r2", "game-r3", "game-r4"].forEach(c=> el.classList.remove(c));
   el.classList.add("game-r" + Math.max(1, Math.min(4, n)));
+}
+
+function gameSetLogo(lit){ gameSetWord(document.getElementById("gameLogo"), lit); }   // the logo at the top; in 369 it is the progress
+
+/* ---- How to play: a panel over the game; the game waits while it is open ---- */
+
+function gameShowHelp(){
+  const run = gameRun;
+  if(!run || !run.cur || run.cur.id === "menu" || run.helpOpen) return;
+  const def = GAMES.find(g=> g.id === run.cur.id);
+  if(!def) return;
+  const h = run.cur.handle;
+  if(h && h.pause) h.pause();
+  const info = def.howTo(), panel = document.getElementById("gameHelp");
+  panel.textContent = "";
+  const card = document.createElement("div"); card.className = "game-help-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", info.title);
+  const t = document.createElement("h2"); t.textContent = info.title;
+  const list = document.createElement("ul");
+  info.lines.forEach(line=>{ const li = document.createElement("li"); li.textContent = line; list.appendChild(li); });
+  const ok = document.createElement("button"); ok.type = "button"; ok.className = "game-btn game-help-ok"; ok.id = "gameHelpOk"; ok.textContent = "Got it";
+  ok.addEventListener("click", gameHideHelp);
+  card.append(t, list, ok); panel.appendChild(card);
+  panel.hidden = false; run.helpOpen = true;
+  ok.focus({ preventScroll:true });
+}
+
+function gameHideHelp(){
+  const run = gameRun;
+  if(!run || !run.helpOpen) return;
+  run.helpOpen = false;
+  document.getElementById("gameHelp").hidden = true;
+  const h = run.cur && run.cur.handle;
+  if(h && h.resume) h.resume();
+  const b = document.getElementById("gameHelpBtn");
+  if(b && !b.hidden) b.focus({ preventScroll:true }); else run.el.focus({ preventScroll:true });
 }
 
 /* ---- opening, closing, the Games screen ---- */
@@ -161,6 +207,8 @@ function gameStopCurrent(){
   run.cur = null;
   run.timers.forEach(clearTimeout); run.timers = [];
   run.el.classList.remove("game-win", "game-miss");
+  run.helpOpen = false;
+  document.getElementById("gameHelp").hidden = true;
 }
 
 function gameMenu(){
@@ -170,6 +218,8 @@ function gameMenu(){
   const body = document.getElementById("gameBody");
   body.textContent = "";
   document.getElementById("gameMenuBtn").hidden = true;
+  document.getElementById("gameHelpBtn").hidden = true;
+  document.getElementById("gameLogo").hidden = true;
   gameTitle("Games"); gameBestText(""); gameSay("Games. Choose one.");
   const last = gameLoad().last;
   const cards = GAMES.map(g=> '<button type="button" class="gm-card' + (g.id === last ? ' last' : '') + '" data-id="' + g.id + '"><span class="gm-name">' + g.name + '</span><span class="gm-blurb">' + g.blurb + '</span><span class="gm-best">' + g.bestLabel(gameBest(g.id)) + '</span></button>').join("");
@@ -192,6 +242,9 @@ function gameStart(id){
   const body = document.getElementById("gameBody");
   body.textContent = "";
   document.getElementById("gameMenuBtn").hidden = false;
+  document.getElementById("gameHelpBtn").hidden = false;
+  document.getElementById("gameLogo").hidden = false;
+  gameSetLogo(0);
   const s = gameLoad(); s.last = id; gameStore();
   const ac = new AbortController();
   gameRun.cur = { id, ac, handle:null };

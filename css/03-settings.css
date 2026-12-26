@@ -303,3 +303,7 @@
 .pop-hint{ display:none; }
 .spane > .pop-label:not(:first-child), .spane > .scene-list + .scene-save{ margin-top:16px; }
 .spane > .scene-list + .scene-save{ margin-top:8px; }
+
+/* Settings buttons with a small icon */
+.btn-action.has-ico{ display:flex; align-items:center; justify-content:center; gap:9px; }
+.btn-action .btn-ico{ width:18px; height:18px; flex:none; }

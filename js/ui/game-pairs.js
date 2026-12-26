@@ -48,6 +48,7 @@ function gpDeal(){
     gpLabel(i);
   });
   gameLevelClass(s.level + 1);
+  gameSetLogo(5);
   gpView("Level " + (s.level + 1) + ". " + L.pairs + " pairs.");
   const first = grid.querySelector(".gp-card"); if(first) first.focus({ preventScroll:true });
 }
@@ -111,4 +112,14 @@ function gpView(say){
   if(say) gameSay(say);
 }
 
-gameRegister({ id:"pairs", name:"Pairs", blurb:"Flip cards and match the logo.", bestLabel:(n)=> n ? "Best level " + n : "Not played yet", start:gpStart });
+function gpHowTo(){
+  return { title:"How to play Pairs", lines:[
+    "Tap a card to flip it, then tap a second card.",
+    "Two cards with the same picture are a match and stay lit.",
+    "If they are different they flip back, so try to remember where each picture is.",
+    "Match every pair to finish the level. The next level has more cards.",
+    "There is no timer. Fewer moves earn more stars, up to three."
+  ] };
+}
+
+gameRegister({ id:"pairs", name:"Pairs", blurb:"Flip cards and match the logo.", bestLabel:(n)=> n ? "Best level " + n : "Not played yet", start:gpStart, howTo:gpHowTo });
