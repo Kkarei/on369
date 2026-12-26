@@ -1,110 +1,188 @@
-// The "Switch" game: opens from Settings and the palette, plays by the rules, saves the best streak,
-// is calm to start with, and offers itself (without taking over) when the browser goes offline.
+// Games: the shared Games screen, "369" and "Pairs". They are calm to start with, they save the best score,
+// they are offered (not forced) when the browser goes offline, and they fit every screen.
 const { test, expect } = require("./fixtures");
 
-const open = async (page) => {
+const openGames = async (page) => {
   await page.locator("#settingsBtn").click();
   await page.locator('#settingsTabs [data-tab="more"]').click();
   await page.locator("#playGameBtn").click();
   await expect(page.locator("#gameOverlay")).toBeVisible();
 };
-// Jump the game's clock to the exact moment the first ring meets the icon (offset: ms from the perfect moment), then tap.
-const tapAt = async (page, offset = 0) => {
-  await page.waitForFunction(() => gameRun && gameRun.rings.length && !gameRun.locked);
-  await page.evaluate((o) => { const g = gameRun, r = GAME_ROUNDS[g.round]; gameClockOffset += (g.rings[0].t0 + r.dur + o) - gameNow(); }, offset);
-  await page.keyboard.press("Space");
+const play369 = async (page) => { await openGames(page); await page.locator('.gm-card[data-id="369"]').click(); await expect(page.locator("#g3Card")).toBeVisible(); };
+const playPairs = async (page) => { await openGames(page); await page.locator('.gm-card[data-id="pairs"]').click(); await expect(page.locator("#gpGrid")).toBeVisible(); };
+// Make 369 show a chosen number right now, then (optionally) tap.
+const show = async (page, n) => {
+  await page.evaluate((n) => { g3.n = n - 1; g3.showing = false; g3.nextAt = 0; }, n);
+  await page.waitForFunction((n) => g3 && g3.showing && g3.n === n, n);
 };
-const lit = (page) => page.evaluate(() => gameRun.lit);
+const tap = (page) => page.keyboard.press("Space");
+const g3get = (page, k) => page.evaluate((k) => g3[k], k);
 
-test("Play a game is in Settings > More and in the palette; the game opens as a dialog and closes with Esc, giving the focus back", async ({ openApp }) => {
+test("Games is in Settings > More; the Games screen shows 369 and Pairs; the logo flips; Esc closes and the focus returns", async ({ openApp }) => {
   const page = await openApp("laptop");
-  await open(page);
+  await openGames(page);
   await expect(page.locator("#gameOverlay")).toHaveAttribute("role", "dialog");
-  await expect(page.locator("#gameRound")).toHaveText("Round 1 · Calm");
+  await expect(page.locator("#gameTitle")).toHaveText("Games");
+  await expect(page.locator(".gm-card .gm-name")).toHaveText(["369", "Pairs"]);
+  await expect(page.locator("#gameCoin")).not.toHaveClass(/up/);
+  await page.locator("#gameCoin").click();
+  await expect(page.locator("#gameCoin")).toHaveClass(/up/);
   await page.keyboard.press("Escape");
   await expect(page.locator("#gameOverlay")).toBeHidden();
-  expect(await page.evaluate(() => gameRun)).toBeNull();                        // nothing keeps running
-  await page.keyboard.press("Control+k");
-  await expect(page.locator(".cmdk-input")).toBeFocused();
-  await page.keyboard.type("play a game");
-  await expect(page.locator(".cmdk-row .cmdk-title").first()).toHaveText("Play a game");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#gameOverlay")).toBeVisible();
-  await page.locator("#gameClose").click();
-  await expect(page.locator("#gameOverlay")).toBeHidden();
+  await expect(page.locator("#settingsBtn")).toBeFocused();
 });
 
-test("good taps light the logo in order O N 3 6 9; five lit starts a faster round", async ({ openApp }) => {
+test("the palette opens Games, 369 and Pairs directly", async ({ openApp }) => {
   const page = await openApp("laptop");
-  await open(page);
-  expect(await lit(page)).toBe(0);
-  await expect(page.locator("#gameOverlay")).not.toHaveClass(/game-on/);
-  for (let i = 1; i <= 4; i++) {
-    await tapAt(page);
-    await expect.poll(() => lit(page)).toBe(i);
-    await expect(page.locator("#gameOverlay .g-l.on")).toHaveCount(i);
+  for (const [query, expectIn] of [["play 369", "#g3Card"], ["play pairs", "#gpGrid"], ["games", ".gm-list"]]) {
+    await page.keyboard.press("Control+k");
+    await expect(page.locator(".cmdk-input")).toBeFocused();
+    await page.keyboard.type(query);
+    await page.keyboard.press("Enter");
+    await expect(page.locator(expectIn)).toBeVisible();
+    await page.locator("#gameClose").click();
+    await expect(page.locator("#gameOverlay")).toBeHidden();
   }
-  await expect(page.locator("#gameOverlay")).toHaveClass(/game-on/);
-  await tapAt(page);
+});
+
+test("back goes to the Games screen, Esc in a game goes back too, and nothing keeps running after closing", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  await expect(page.locator("#gameMenuBtn")).toBeVisible();
+  await page.locator("#gameMenuBtn").click();
+  await expect(page.locator(".gm-list")).toBeVisible();
+  expect(await page.evaluate(() => g3)).toBeNull();
+  await page.locator('.gm-card[data-id="pairs"]').click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".gm-list")).toBeVisible();
+  expect(await page.evaluate(() => gp)).toBeNull();
+  await page.locator('.gm-card[data-id="369"]').click();
+  await expect(page.locator("#g3Card")).toBeVisible();
+  await page.locator("#gameClose").click();
+  expect(await page.evaluate(() => [gameRun, g3, gp])).toEqual([null, null, null]);
+});
+
+test("369: a right tap on 3, 6, 9, 13, 16 flips the card, lights O N 3 6 9 in order, and starts a faster round", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  await expect(page.locator("#gameTitle")).toHaveText("Round 1 · Calm");
+  let i = 0;
+  for (const n of [3, 6, 9, 13]) {
+    await show(page, n); await tap(page); i++;
+    await expect(page.locator("#g3Card")).toHaveClass(/up/);
+    await expect(page.locator(".game-word .g-l.on")).toHaveCount(i);
+    expect(await g3get(page, "lit")).toBe(i);
+  }
+  await show(page, 16); await tap(page);
   await expect(page.locator("#gameOverlay")).toHaveClass(/game-win/);
-  await expect(page.locator("#gameRound")).toHaveText("Round 2 · Warm", { timeout: 4000 });
-  expect(await lit(page)).toBe(0);
+  await expect(page.locator("#gameTitle")).toHaveText("Round 2 · Warm", { timeout: 4000 });
+  expect(await g3get(page, "lit")).toBe(0);
 });
 
-test("calm rounds cannot be lost: a stray early tap is ignored and a miss costs nothing", async ({ openApp }) => {
+test("369: other numbers pass quietly, but tapping one is a miss that costs nothing in calm rounds", async ({ openApp }) => {
   const page = await openApp("laptop");
-  await open(page);
-  await tapAt(page); await expect.poll(() => lit(page)).toBe(1);
-  await page.waitForFunction(() => gameRun.rings.length === 1);
-  await page.evaluate(() => { const g = gameRun; gameClockOffset += (g.rings[0].t0 + 100) - gameNow(); });      // ring just started
-  await page.keyboard.press("Space");
-  expect(await lit(page)).toBe(1);                                                                              // ignored
-  await tapAt(page, -1000);                                                                                     // a clear miss
-  await expect(page.locator("#gameOverlay")).toHaveClass(/game-miss/);
-  expect(await lit(page)).toBe(1);
-  expect(await page.evaluate(() => gameRun.round)).toBe(0);
+  await play369(page);
+  await show(page, 3); await tap(page);
+  expect(await g3get(page, "lit")).toBe(1);
+  await show(page, 4);
+  await page.evaluate(() => { gameClockOffset += 5000; });                      // let 4 pass
+  await page.waitForFunction(() => !g3.showing || g3.n !== 4);
+  expect(await g3get(page, "misses")).toBe(0);
+  await show(page, 5); await tap(page);                                         // 5 has no 3, 6 or 9
+  await expect(page.locator("#g3Card")).toHaveClass(/g3-miss/);
+  expect(await g3get(page, "lit")).toBe(1);
+  expect(await g3get(page, "round")).toBe(0);
 });
 
-test("in charged rounds a miss drops a letter, and two misses in a row ease back a round", async ({ openApp }) => {
+test("369: missing a 3, 6 or 9 is a miss; in Charged rounds it drops a letter, and two in a row ease back", async ({ openApp }) => {
   const page = await openApp("laptop");
-  await open(page);
-  await page.evaluate(() => { const g = gameRun; g.round = 2; g.lit = 3; g.streak = 3; g.rings.slice().forEach(() => gameDropRing()); gameFill(); gameView(true); });
-  await tapAt(page, -800);
-  await expect.poll(() => lit(page)).toBe(2);
-  expect(await page.evaluate(() => gameRun.streak)).toBe(0);
-  await tapAt(page, -800);
-  await expect.poll(() => page.evaluate(() => gameRun.round)).toBe(1);
-  await expect(page.locator("#gameRound")).toHaveText("Round 2 · Warm");
+  await play369(page);
+  await page.evaluate(() => { g3.round = 2; g3.lit = 3; g3.streak = 3; });
+  await show(page, 13);
+  await page.evaluate(() => { gameClockOffset += 5000; });                      // let 13 pass
+  await page.waitForFunction(() => g3.lit === 2);
+  expect(await g3get(page, "streak")).toBe(0);
+  await show(page, 16);
+  await page.evaluate(() => { gameClockOffset += 5000; });
+  await page.waitForFunction(() => g3.round === 1);
+  await expect(page.locator("#gameTitle")).toHaveText("Round 2 · Warm");
   await expect(page.locator("#gameLive")).toContainText("Easing back");
 });
 
-test("the best streak is kept after closing and reloading, and the hint goes away after the first hit", async ({ openApp }) => {
+test("369: the best streak is kept, shown on the Games screen and survives a reload; the hint goes after the first hit", async ({ openApp }) => {
   const page = await openApp("laptop");
-  await open(page);
-  await expect(page.locator("#gameHint")).toBeVisible();
-  await tapAt(page); await expect.poll(() => lit(page)).toBe(1);
-  await tapAt(page); await expect.poll(() => lit(page)).toBe(2);
-  await expect(page.locator("#gameHint")).toBeHidden();
-  await expect(page.locator("#gameBest")).toHaveText("Best streak 2");
+  await play369(page);
+  await expect(page.locator("#g3Hint")).toBeVisible();
+  await show(page, 3); await tap(page);
+  await show(page, 6); await tap(page);
+  await expect(page.locator("#g3Hint")).toBeHidden();
+  await expect(page.locator("#gameBestEl")).toHaveText("Best 2");
   await page.keyboard.press("Escape");
+  await expect(page.locator('.gm-card[data-id="369"] .gm-best')).toHaveText("Best streak 2");
   await page.reload();
-  await open(page);
-  await expect(page.locator("#gameBest")).toHaveText("Best streak 2");
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best)).toBe(2);
+  await openGames(page);
+  await expect(page.locator('.gm-card[data-id="369"] .gm-best')).toHaveText("Best streak 2");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best["369"])).toBe(2);
+});
+
+test("Pairs: starts with 6 cards; a match stays lit, a mismatch flips back, and no card can be flipped twice", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  await expect(page.locator(".gp-card")).toHaveCount(6);
+  const syms = await page.evaluate(() => gp.cards.map((c) => c.sym));
+  const a = syms.indexOf(syms[0]), b = syms.lastIndexOf(syms[0]);
+  const other = syms.findIndex((s) => s !== syms[0]);
+  await page.locator(".gp-card").nth(other).click();
+  await page.locator(".gp-card").nth(other).click();                           // same card again: ignored
+  expect(await page.evaluate(() => gp.moves)).toBe(0);
+  await page.locator(".gp-card").nth(a === other ? b : a).click();
+  await expect(page.locator(".gp-card.up")).toHaveCount(2);
+  await expect(page.locator(".gp-card.up")).toHaveCount(0, { timeout: 3000 });  // the wrong pair flipped back
+  expect(await page.evaluate(() => gp.moves)).toBe(1);
+  await page.locator(".gp-card").nth(a).click(); await page.locator(".gp-card").nth(b).click();
+  await expect(page.locator(".gp-card.done")).toHaveCount(2);
+  await expect(page.locator(".gp-card.done").first()).toHaveAttribute("aria-label", /matched/);
+});
+
+test("Pairs: finishing a level shows stars, saves the best level and deals a bigger level", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  const syms = await page.evaluate(() => gp.cards.map((c) => c.sym));
+  for (const s of [...new Set(syms)]) {
+    const [x, y] = syms.map((v, i) => (v === s ? i : -1)).filter((i) => i >= 0);
+    await page.locator(".gp-card").nth(x).click(); await page.locator(".gp-card").nth(y).click();
+  }
+  await expect(page.locator("#gpStatus")).toHaveText(/Level 1 done\s+★★★/);         // 3 moves for 3 pairs
+  await expect(page.locator(".gp-card")).toHaveCount(8, { timeout: 4500 });           // level 2 has 4 pairs
+  await expect(page.locator("#gameTitle")).toContainText("Level 2");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best.pairs)).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('.gm-card[data-id="pairs"] .gm-best')).toHaveText("Best level 1");
 });
 
 test("sound is off until switched on, and the choice is remembered", async ({ openApp }) => {
   const page = await openApp("laptop");
-  await open(page);
+  await openGames(page);
   await expect(page.locator("#gameSound")).toHaveText("Sound off");
   await expect(page.locator("#gameSound")).toHaveAttribute("aria-pressed", "false");
   await page.locator("#gameSound").click();
   await expect(page.locator("#gameSound")).toHaveText("Sound on");
-  await page.keyboard.press("Escape"); await page.reload(); await open(page);
+  await page.keyboard.press("Escape"); await page.reload(); await openGames(page);
   await expect(page.locator("#gameSound")).toHaveText("Sound on");
 });
 
-test("going offline offers the game in a small card; Play opens it; coming back online says so", async ({ openApp }) => {
+test("saved game data that was tampered with is ignored", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await page.evaluate(() => localStorage.setItem("on369_game_v1", JSON.stringify({ sound: "yes", best: { "369": -5, pairs: "x", "<img>": 3 }, seen: { "369": "true" }, last: "<script>" })));
+  await page.reload();
+  await openGames(page);
+  await expect(page.locator("#gameSound")).toHaveText("Sound off");
+  await expect(page.locator('.gm-card[data-id="369"] .gm-best')).toHaveText("Not played yet");
+  await expect(page.locator('.gm-card[data-id="pairs"] .gm-best')).toHaveText("Not played yet");
+  await expect(page.locator(".gm-card.last")).toHaveCount(0);
+});
+
+test("going offline offers the games in a small card; Play opens the Games screen; coming back online says so", async ({ openApp }) => {
   const page = await openApp("laptop");
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   const card = page.locator("#gameOfflineCard");
@@ -114,7 +192,7 @@ test("going offline offers the game in a small card; Play opens it; coming back 
   await expect(card).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await card.getByRole("button", { name: "Play" }).click();
-  await expect(page.locator("#gameOverlay")).toBeVisible();
+  await expect(page.locator(".gm-list")).toBeVisible();
   await expect(card).toBeHidden();
   await expect(page.locator("#gameOnline")).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
@@ -132,28 +210,48 @@ test("the offline card disappears by itself when the connection returns", async 
 });
 
 for (const device of ["phone320", "phone390", "tablet", "laptop"]) {
-  test(`the game fits the screen and its buttons are easy to hit on ${device}`, async ({ openApp }) => {
+  test(`every game screen fits and its buttons are easy to hit on ${device}`, async ({ openApp }) => {
     const page = await openApp(device);
-    await open(page);
+    await openGames(page);
     const v = page.viewportSize();
-    const box = async (sel) => page.locator(sel).boundingBox();
-    for (const sel of [".game-stage", ".game-word", "#gameClose", "#gameSound"]) {
-      const b = await box(sel);
-      expect(b.x, sel).toBeGreaterThanOrEqual(0); expect(b.x + b.width, sel).toBeLessThanOrEqual(v.width + 1);
-      expect(b.y, sel).toBeGreaterThanOrEqual(0); expect(b.y + b.height, sel).toBeLessThanOrEqual(v.height + 1);
-    }
-    expect((await box("#gameClose")).height).toBeGreaterThanOrEqual(32);
-    const noScroll = await page.evaluate(() => { const o = document.getElementById("gameOverlay"); return o.scrollWidth <= o.clientWidth + 1 && o.scrollHeight <= o.clientHeight + 1; });
-    expect(noScroll).toBe(true);
+    const inside = async (sel) => {
+      for (const el of await page.locator(sel).all()) {
+        const b = await el.boundingBox();
+        expect(b.x, sel).toBeGreaterThanOrEqual(0); expect(b.x + b.width, sel).toBeLessThanOrEqual(v.width + 1);
+        expect(b.y, sel).toBeGreaterThanOrEqual(0); expect(b.y + b.height, sel).toBeLessThanOrEqual(v.height + 1);
+      }
+    };
+    const noScroll = () => page.evaluate(() => { const o = document.getElementById("gameOverlay"); return o.scrollWidth <= o.clientWidth + 1 && o.scrollHeight <= o.clientHeight + 1; });
+    await inside(".gm-card, #gameCoin, #gameClose, #gameSound");
+    expect(await noScroll()).toBe(true);
+    expect((await page.locator("#gameClose").boundingBox()).height).toBeGreaterThanOrEqual(32);
+    await page.locator('.gm-card[data-id="369"]').click();
+    await inside("#g3Card, .game-word, #gameMenuBtn");
+    expect(await noScroll()).toBe(true);
+    await page.locator("#gameMenuBtn").click();
+    await page.locator('.gm-card[data-id="pairs"]').click();
+    await page.evaluate(() => { gp.level = 3; gpDeal(); });                    // the biggest board: 16 cards
+    await expect(page.locator(".gp-card")).toHaveCount(16);
+    await inside(".gp-card, #gpStatus");
+    expect(await noScroll()).toBe(true);
+    const size = await page.locator(".gp-card").first().boundingBox();
+    expect(size.width).toBeGreaterThanOrEqual(40);
   });
 }
 
-test("tapping or clicking anywhere on the game plays, and the game works with reduced motion", async ({ openApp }) => {
+test("with reduced motion the flips still show the face (no animation needed)", async ({ openApp }) => {
   const page = await openApp("laptop");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await open(page);
-  await page.waitForFunction(() => gameRun.rings.length);
-  await page.evaluate(() => { const g = gameRun, r = GAME_ROUNDS[g.round]; gameClockOffset += (g.rings[0].t0 + r.dur) - gameNow(); });
-  await page.mouse.click(40, 400);                                           // far from the icon
-  await expect.poll(() => lit(page)).toBe(1);
+  await play369(page);
+  await show(page, 3); await tap(page);
+  await expect(page.locator("#g3Card .g3-back")).toBeVisible();
+  await expect(page.locator("#g3Card .g3-front")).toBeHidden();
+});
+
+test("a click or tap anywhere on 369 plays", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await play369(page);
+  await show(page, 3);
+  await page.mouse.click(60, 500);
+  expect(await g3get(page, "lit")).toBe(1);
 });
