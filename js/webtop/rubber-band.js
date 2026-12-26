@@ -5,6 +5,7 @@
 // "click" event, so that click's own clear-selection handler (below)
 // doesn't immediately wipe out what the drag just selected.
 let justRubberBanded = false;
+const RUBBER_BAND_MIN_DRAG = 5;      // pixels the mouse must move before a press becomes a drag-select
 
 
 // Which of this container's own icons does the selection box touch?
@@ -54,6 +55,9 @@ function wireRubberBandSelect(scrollContainer, iconQueryRoot, bandEl, dragNeedsM
 
     function onMove(ev){
       if(ev.pointerId !== pointerId) return;
+      // A click is never perfectly still. Until the pointer has really travelled a few pixels this is
+      // still a click: no selection box (it would show as a thin line), no selection change.
+      if(!dragged && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < RUBBER_BAND_MIN_DRAG) return;
       dragged = true; clearNativeSelection();
       bandEl.style.display = "block";
       const r = scrollContainer.getBoundingClientRect();
@@ -98,7 +102,12 @@ function initWebtopRubberBand(){
 
   webtop.addEventListener("click", (e)=>{
     if(justRubberBanded){ justRubberBanded = false; return; }
-    if(!e.target.closest(".icon")){ clearSelection(); focusedWindowId = null; }
+    if(!e.target.closest(".icon")){
+      // Only touch the page when something is actually selected, and then just un-highlight it:
+      // render() would tear down and redraw every icon, shelf and widget (visible as flicker).
+      if(selected.size){ selected.clear(); updateSelectionClasses(); }
+      focusedWindowId = null;
+    }
   });
 
 }
