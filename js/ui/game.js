@@ -33,7 +33,7 @@ function gameLoad(){
   if(gameSaved) return gameSaved;
   let s = {};
   try{ s = JSON.parse(localStorage.getItem(GAME_KEY)) || {}; }catch(e){ s = {}; }
-  const clean = (o)=>{ const r = {}; if(o && typeof o === "object") Object.keys(o).slice(0, 20).forEach(k=>{ if(/^[a-z0-9]{1,12}$/i.test(k) && Number.isInteger(o[k]) && o[k] >= 0 && o[k] <= 99999) r[k] = o[k]; }); return r; };
+  const clean = (o)=>{ const r = {}; if(o && typeof o === "object") Object.keys(o).slice(0, 40).forEach(k=>{ if(/^[a-z0-9]{1,12}$/i.test(k) && Number.isInteger(o[k]) && o[k] >= 0 && o[k] <= 99999) r[k] = o[k]; }); return r; };
   const seen = {}; if(s.seen && typeof s.seen === "object") Object.keys(s.seen).slice(0, 20).forEach(k=>{ if(/^[a-z0-9]{1,12}$/i.test(k) && s.seen[k] === true) seen[k] = true; });
   gameSaved = { sound: s.sound === true, seen, best: clean(s.best), last: typeof s.last === "string" && /^[a-z0-9]{1,12}$/i.test(s.last) ? s.last : "" };
   return gameSaved;
@@ -41,6 +41,8 @@ function gameLoad(){
 function gameStore(){ try{ localStorage.setItem(GAME_KEY, JSON.stringify(gameLoad())); }catch(e){ /* blocked: kept in memory */ } }
 function gameBest(id){ return gameLoad().best[id] || 0; }
 function gameBestSet(id, v){ const s = gameLoad(); if(v > (s.best[id] || 0)){ s.best[id] = Math.min(99999, v); gameStore(); } }
+// For times, lower is better (0 means no time yet).
+function gameBestLowSet(id, v){ const s = gameLoad(); if(v >= 1 && (!s.best[id] || v < s.best[id])){ s.best[id] = Math.min(99999, v); gameStore(); } }
 function gameSeen(id){ return gameLoad().seen[id] === true; }
 function gameMarkSeen(id){ const s = gameLoad(); if(!s.seen[id]){ s.seen[id] = true; gameStore(); } }
 
@@ -142,6 +144,23 @@ function gameSetLogo(lit){ gameSetWord(document.getElementById("gameLogo"), lit)
 
 /* ---- How to play: a panel over the game; the game waits while it is open ---- */
 
+// A panel over the game with a title, short lines and one button (How to play, or a warning to read first).
+function gamePanel(title, lines, label, onClose){
+  const run = gameRun;
+  if(!run) return;
+  const panel = document.getElementById("gameHelp");
+  panel.textContent = "";
+  const card = document.createElement("div"); card.className = "game-help-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", title);
+  const t = document.createElement("h2"); t.textContent = title;
+  const list = document.createElement("ul");
+  lines.forEach(line=>{ const li = document.createElement("li"); li.textContent = line; list.appendChild(li); });
+  const ok = document.createElement("button"); ok.type = "button"; ok.className = "game-btn game-help-ok"; ok.id = "gameHelpOk"; ok.textContent = label;
+  ok.addEventListener("click", gameHideHelp);
+  card.append(t, list, ok); panel.appendChild(card);
+  panel.hidden = false; run.helpOpen = true; run.panelClose = onClose || null;
+  ok.focus({ preventScroll:true });
+}
+
 function gameShowHelp(){
   const run = gameRun;
   if(!run || !run.cur || run.cur.id === "menu" || run.helpOpen) return;
@@ -149,28 +168,24 @@ function gameShowHelp(){
   if(!def) return;
   const h = run.cur.handle;
   if(h && h.pause) h.pause();
-  const info = def.howTo(), panel = document.getElementById("gameHelp");
-  panel.textContent = "";
-  const card = document.createElement("div"); card.className = "game-help-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", info.title);
-  const t = document.createElement("h2"); t.textContent = info.title;
-  const list = document.createElement("ul");
-  info.lines.forEach(line=>{ const li = document.createElement("li"); li.textContent = line; list.appendChild(li); });
-  const ok = document.createElement("button"); ok.type = "button"; ok.className = "game-btn game-help-ok"; ok.id = "gameHelpOk"; ok.textContent = "Got it";
-  ok.addEventListener("click", gameHideHelp);
-  card.append(t, list, ok); panel.appendChild(card);
-  panel.hidden = false; run.helpOpen = true;
-  ok.focus({ preventScroll:true });
+  const info = def.howTo();
+  gamePanel(info.title, info.lines, "Got it", ()=>{
+    if(h && h.resume) h.resume();
+    const b = document.getElementById("gameHelpBtn");
+    if(b && !b.hidden) b.focus({ preventScroll:true }); else run.el.focus({ preventScroll:true });
+  });
 }
+
+// A warning the player must read: the game waits until the button is pressed.
+function gameNotice(title, lines, label, onClose){ gamePanel(title, lines, label || "Play", onClose); }
 
 function gameHideHelp(){
   const run = gameRun;
   if(!run || !run.helpOpen) return;
   run.helpOpen = false;
   document.getElementById("gameHelp").hidden = true;
-  const h = run.cur && run.cur.handle;
-  if(h && h.resume) h.resume();
-  const b = document.getElementById("gameHelpBtn");
-  if(b && !b.hidden) b.focus({ preventScroll:true }); else run.el.focus({ preventScroll:true });
+  const cb = run.panelClose; run.panelClose = null;
+  if(cb) cb();
 }
 
 /* ---- opening, closing, the Games screen ---- */
@@ -207,7 +222,7 @@ function gameStopCurrent(){
   run.cur = null;
   run.timers.forEach(clearTimeout); run.timers = [];
   run.el.classList.remove("game-win", "game-miss");
-  run.helpOpen = false;
+  run.helpOpen = false; run.panelClose = null;
   document.getElementById("gameHelp").hidden = true;
 }
 

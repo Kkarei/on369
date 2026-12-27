@@ -248,8 +248,9 @@ test("How to play 369 follows the level (letters are mentioned once they are in 
   await page.locator('.gm-card[data-id="pairs"]').click();
   await page.locator("#gameHelpBtn").click();
   await expect(page.locator("#gameHelp h2")).toHaveText("How to play Pairs");
-  await expect(page.locator("#gameHelp li")).toHaveCount(5);
-  await expect(page.locator("#gameHelp")).toContainText("no timer");
+  await expect(page.locator("#gameHelp li")).toHaveCount(8);
+  await expect(page.locator("#gameHelp")).toContainText("stopwatch counts up");
+  await expect(page.locator("#gameHelp")).toContainText("clock counts down");
   await page.getByRole("button", { name: "Got it" }).click();
   await expect(page.locator("#gpGrid")).toBeVisible();
 });
@@ -272,7 +273,7 @@ test("Pairs: starts with 6 cards; a match stays lit, a mismatch flips back, and 
   const page = await openApp("laptop");
   await playPairs(page);
   await expect(page.locator(".gp-card")).toHaveCount(6);
-  const syms = await page.evaluate(() => gp.cards.map((c) => c.sym));
+  const syms = await page.evaluate(() => gp.cards.map((c) => c.pic));
   const a = syms.indexOf(syms[0]), b = syms.lastIndexOf(syms[0]);
   const other = syms.findIndex((s) => s !== syms[0]);
   await page.locator(".gp-card").nth(other).click();
@@ -290,7 +291,7 @@ test("Pairs: starts with 6 cards; a match stays lit, a mismatch flips back, and 
 test("Pairs: finishing a level shows stars, saves the best level and deals a bigger level", async ({ openApp }) => {
   const page = await openApp("laptop");
   await playPairs(page);
-  const syms = await page.evaluate(() => gp.cards.map((c) => c.sym));
+  const syms = await page.evaluate(() => gp.cards.map((c) => c.pic));
   for (const s of [...new Set(syms)]) {
     const [x, y] = syms.map((v, i) => (v === s ? i : -1)).filter((i) => i >= 0);
     await page.locator(".gp-card").nth(x).click(); await page.locator(".gp-card").nth(y).click();
@@ -300,7 +301,7 @@ test("Pairs: finishing a level shows stars, saves the best level and deals a big
   await expect(page.locator("#gameTitle")).toContainText("Level 2");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best.pairs)).toBe(1);
   await page.keyboard.press("Escape");
-  await expect(page.locator('.gm-card[data-id="pairs"] .gm-best')).toHaveText("Best level 1");
+  await expect(page.locator('.gm-card[data-id="pairs"] .gm-best')).toHaveText(/^Best level 1 · Fastest L1 \d:\d\d\.\d$/);
 });
 
 test("sound is off until switched on, and the choice is remembered", async ({ openApp }) => {
@@ -383,6 +384,11 @@ for (const device of ["phone320", "phone390", "tablet", "laptop"]) {
     expect(await noScroll()).toBe(true);
     const size = await page.locator(".gp-card").first().boundingBox();
     expect(size.width).toBeGreaterThanOrEqual(40);
+    await page.evaluate(() => { gp.level = 9; gpDeal(); });                    // level 10: 30 cards and a countdown
+    await expect(page.locator(".gp-card")).toHaveCount(30);
+    await inside(".gp-card, #gpTimer, #gpStatus");
+    expect(await noScroll()).toBe(true);
+    expect((await page.locator(".gp-card").first().boundingBox()).width).toBeGreaterThanOrEqual(36);
   });
 }
 
@@ -401,4 +407,133 @@ test("a click or tap anywhere on 369 plays", async ({ openApp }) => {
   await show(page, "12345");
   await page.mouse.click(60, 500);
   expect(await g3get(page, "lit")).toBe(1);
+});
+
+// ---- Pairs: the timer ----
+const solve = async (page) => {
+  const pics = await page.evaluate(() => gp.cards.map((c) => c.pic));
+  for (const p of [...new Set(pics)]) {
+    const [x, y] = pics.map((v, i) => (v === p ? i : -1)).filter((i) => i >= 0);
+    await page.locator(".gp-card").nth(x).click(); await page.locator(".gp-card").nth(y).click();
+  }
+};
+const clock = (page) => page.locator("#gpClock");
+
+test("Pairs levels: from level 5 there are more cards and less time every level; before that there is no limit", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  const r = await page.evaluate(() => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20].map((n) => { const L = gpLevel(n); return [L.num, L.cards, L.limit]; }));
+  expect(r.map((x) => x[1])).toEqual([6, 8, 12, 16, 20, 22, 24, 26, 28, 30, 30, 30]);
+  expect(r.map((x) => x[2])).toEqual([0, 0, 0, 0, 90, 85, 80, 75, 70, 65, 60, 40]);
+  const pics = await page.evaluate(() => { gp.level = 9; gpDeal(); const keys = gp.cards.map((c) => { const p = gpPicture(c.pic); return p.shape + "/" + p.tint; }); const count = {}; keys.forEach((k) => { count[k] = (count[k] || 0) + 1; }); return { distinct: Object.keys(count).length, onlyPairs: Object.values(count).every((v) => v === 2) }; });
+  expect(pics).toEqual({ distinct: 15, onlyPairs: true });
+  expect(await page.locator(".gp-dots").count()).toBeGreaterThan(0);           // tinted pictures carry dots, not only colour
+});
+
+test("Pairs levels 1-4: a stopwatch counts up from the first flip, shows the best time, and keeps it", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  await expect(clock(page)).toHaveText("0:00.0");
+  await expect(page.locator("#gpTLabel")).toHaveText("time");
+  await expect(page.locator("#gpTBest")).toHaveText("Best —");
+  await page.waitForTimeout(400);
+  await expect(clock(page)).toHaveText("0:00.0");                               // not started until the first flip
+  await page.locator(".gp-card").first().click();
+  await page.evaluate(() => { gameClockOffset += 4000; });
+  await expect.poll(async () => (await clock(page).textContent())).toMatch(/^0:0[4-5]\.\d$/);
+  await page.evaluate(() => { gp.t0 = gameNow() - 100; });                     // make the run a fast one
+  await page.locator(".gp-card").first().click().catch(() => {});
+  const syms = await page.evaluate(() => gp.cards.map((c) => c.pic));
+  await page.evaluate(() => { gp.first = -1; gp.cards.forEach((c) => { c.up = false; }); gp.body.querySelectorAll(".gp-card").forEach((_, i) => gpLabel(i)); });
+  for (const p of [...new Set(syms)]) {
+    const [x, y] = syms.map((v, i) => (v === p ? i : -1)).filter((i) => i >= 0);
+    await page.locator(".gp-card").nth(x).click(); await page.locator(".gp-card").nth(y).click();
+  }
+  await expect(page.locator("#gpStatus")).toContainText("New best time!");
+  const first = await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best.pt1);
+  expect(first).toBeGreaterThan(0);
+  expect(first).toBeLessThan(40);                                                // under 4 seconds
+  await page.evaluate(() => { gameBestLowSet("pt1", 999); });                    // a slower time never replaces it
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best.pt1)).toBe(first);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('.gm-card[data-id="pairs"] .gm-best')).toContainText("Fastest L1 0:0");
+});
+
+test("Pairs level 5: the game pauses with a warning, the cards wait until Play is pressed, then the clock counts down", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  await page.evaluate(() => { gp.level = 3; gpDeal(); });                       // level 4, the last stopwatch level
+  await expect(page.locator(".gp-card")).toHaveCount(16);
+  await solve(page);
+  const notice = page.locator("#gameHelp");
+  await expect(notice).toBeVisible({ timeout: 5000 });
+  await expect(notice.locator("h2")).toHaveText("Level 5: beat the clock");
+  await expect(notice).toContainText("counts down");
+  await expect(notice).toContainText("20 cards and 90 seconds");
+  await expect(notice).toContainText("more cards and less time");
+  await expect(notice).toContainText("Read this, then press Play");
+  await expect(page.locator(".gp-card")).toHaveCount(20);
+  await expect(clock(page)).toHaveText("1:30.0");
+  expect(await page.evaluate(() => gp.lock)).toBe(true);                         // nothing can be flipped yet
+  await page.evaluate(() => { gameClockOffset += 20000; });
+  await expect(clock(page)).toHaveText("1:30.0");                                // and the clock has not started
+  await page.locator("#gameHelpOk").click();
+  await expect(notice).toBeHidden();
+  expect(await page.evaluate(() => gp.lock)).toBe(false);
+  await expect(page.locator("#gpTLabel")).toHaveText("time left");
+  await page.locator(".gp-card").first().click();
+  await page.evaluate(() => { gameClockOffset += 10000; });
+  await expect.poll(async () => (await clock(page).textContent())).toMatch(/^1:(19|20)\.\d$/);
+});
+
+test("Pairs countdown: running out of time retries the level; twice in a row goes down a level", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  await page.evaluate(() => { gp.level = 4; gpDeal(); });
+  await page.locator(".gp-card").first().click();
+  await page.evaluate(() => { gameClockOffset += 100000; });
+  await expect(page.locator("#gpStatus")).toContainText("Time's up. Let's try level 5 again");
+  expect(await page.evaluate(() => gp.lock)).toBe(true);
+  await expect.poll(() => page.evaluate(() => gp.over), { timeout: 5000 }).toBe(false);   // a fresh deal
+  expect(await page.evaluate(() => [gp.level, gp.fails])).toEqual([4, 1]);
+  await expect(clock(page)).toHaveText("1:30.0");
+  await page.locator(".gp-card").first().click();
+  await page.evaluate(() => { gameClockOffset += 100000; });
+  await expect(page.locator("#gpStatus")).toContainText("Level down: back to level 4");
+  await expect.poll(() => page.evaluate(() => gp.level), { timeout: 5000 }).toBe(3);
+  await expect(page.locator(".gp-card")).toHaveCount(16);
+  await expect(page.locator("#gpTLabel")).toHaveText("time");                    // the stopwatch is back
+});
+
+test("Pairs countdown: finishing in time keeps the best time left, and the next level has more cards and less time", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  await page.evaluate(() => { gp.level = 4; gpDeal(); });
+  await page.locator(".gp-card").first().click();
+  await page.evaluate(() => { gp.first = -1; gp.cards.forEach((c) => { c.up = false; }); gp.body.querySelectorAll(".gp-card").forEach((_, i) => gpLabel(i)); });
+  await solve(page);
+  await expect(page.locator("#gpStatus")).toContainText("left. New best!");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("on369_game_v1")).best.pl5)).toBeGreaterThan(300);   // plenty of time left (a slow machine needs the margin)
+  await expect(page.locator(".gp-card")).toHaveCount(22, { timeout: 5000 });
+  await expect(page.locator("#gpStatus")).toHaveText("Level 6 · 22 cards · 85 seconds");
+  await expect(page.locator("#gameHelp")).toBeHidden();                           // only level 5 stops to warn; later levels just say what changed
+});
+
+test("Pairs: How to play stops the clock while you read it, and explains the timer", async ({ openApp }) => {
+  const page = await openApp("laptop");
+  await playPairs(page);
+  await page.locator(".gp-card").first().click();
+  await page.evaluate(() => { gameClockOffset += 3000; });
+  await page.locator("#gameHelpBtn").click();
+  await expect(page.locator("#gameHelp")).toContainText("stopwatch counts up from your first flip");
+  await expect(page.locator("#gameHelp")).toContainText("From level 5: the clock counts down");
+  await page.waitForTimeout(250);
+  const before = await clock(page).textContent();
+  await page.evaluate(() => { gameClockOffset += 30000; });
+  await page.waitForTimeout(300);
+  expect(await clock(page).textContent()).toBe(before);                           // paused
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.evaluate(() => { gameClockOffset += 5000; });
+  await expect.poll(async () => (await clock(page).textContent())).not.toBe(before);   // running again
+  expect(await page.evaluate(() => gp.pausedAt)).toBe(0);
 });
