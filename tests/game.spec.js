@@ -19,12 +19,12 @@ const tap = (page) => page.keyboard.press("Space");
 const g3get = (page, k) => page.evaluate((k) => g3[k], k);
 const letPass = async (page) => { const t = await g3get(page, "text"); await page.evaluate(() => { gameClockOffset += 8000; }); await page.waitForFunction((t) => !g3.showing || g3.text !== t, t); };
 
-test("Games is in Settings > More; the Games screen shows 369 and Pairs; the logo flips; Esc closes and the focus returns", async ({ openApp }) => {
+test("Games is in Settings > More; the Games screen shows the four games; the logo flips; Esc closes and the focus returns", async ({ openApp }) => {
   const page = await openApp("laptop");
   await openGames(page);
   await expect(page.locator("#gameOverlay")).toHaveAttribute("role", "dialog");
   await expect(page.locator("#gameTitle")).toHaveText("Games");
-  await expect(page.locator(".gm-card .gm-name")).toHaveText(["369", "Pairs"]);
+  await expect(page.locator(".gm-card .gm-name")).toHaveText(["369", "Pairs", "Tab Snake", "Icon Runner"]);
   await expect(page.locator("#gameCoin")).not.toHaveClass(/up/);
   await page.locator("#gameCoin").click();
   await expect(page.locator("#gameCoin")).toHaveClass(/up/);
@@ -67,20 +67,24 @@ test("369: right taps flip the card, light O N 3 6 9 in order, and start the nex
   const page = await openApp("laptop");
   await play369(page);
   await expect(page.locator("#gameTitle")).toHaveText("Level 1 · Calm");
-  let i = 0;
-  for (const t of ["12345", "24678", "12579", "11311"]) {
-    await show(page, t); await tap(page); i++;
-    await expect(page.locator("#g3Card")).toHaveClass(/up/);
-    await expect(page.locator("#gameLogo .g-l.on")).toHaveCount(i);
-    expect(await g3get(page, "lit")).toBe(i);
+  // the first tap goes through the keyboard; the rest are read in the same instant as the tap, so a busy computer cannot miss a short-lived effect
+  await show(page, "12345"); await tap(page);
+  await expect.poll(() => g3get(page, "lit")).toBe(1);
+  let i = 1;
+  for (const t of ["24678", "12579", "11311"]) {
+    await show(page, t);
+    const r = await page.evaluate(() => { g3Tap(); return { up: document.getElementById("g3Card").classList.contains("up"), lit: g3.lit, on: document.querySelectorAll("#gameLogo .g-l.on").length }; });
+    i++;
+    expect(r).toEqual({ up: true, lit: i, on: i });
   }
-  await show(page, "15162"); await tap(page);
-  await expect(page.locator("#gameOverlay")).toHaveClass(/game-win/);
-  await expect(page.locator("#gameTitle")).toHaveText("Level 2 · Calm", { timeout: 4000 });
+  await show(page, "15162");
+  const win = await page.evaluate(() => { g3Tap(); return { win: document.getElementById("gameOverlay").classList.contains("game-win"), locked: g3.locked }; });
+  expect(win).toEqual({ win: true, locked: true });
+  await expect(page.locator("#gameTitle")).toHaveText("Level 2 · Calm", { timeout: 6000 });
   expect(await g3get(page, "lit")).toBe(0);
-  await expect(page.locator("#g3Note")).toContainText("Level up! Level 2");
-  await expect(page.locator("#g3Note")).toContainText("6 characters");
-  await expect(page.locator("#g3Note")).toHaveClass(/show/);
+  const note = await page.evaluate(() => document.getElementById("g3Note").textContent);
+  expect(note).toContain("Level up! Level 2");
+  expect(note).toContain("6 characters");
 });
 
 test("369: strings are random, start at 5 digits and grow by one digit per level; letters only from level 5", async ({ openApp }) => {

@@ -94,6 +94,8 @@ function cmdkBuildEntries(){
   act("Games", "star", ()=> gameOpen(), "game play fun offline");
   act("Play 369", "star", ()=> gameOpen("369"), "game numbers tap");
   act("Play Pairs", "star", ()=> gameOpen("pairs"), "game cards memory match");
+  act("Play Tab Snake", "star", ()=> gameOpen("snake"), "game snake tabs arrows");
+  act("Play Icon Runner", "star", ()=> gameOpen("runner"), "game runner jump icon dinosaur");
   act("Take the tour", "globe", ()=> startProductTour(), "help guide tour tutorial welcome");
   act("Tutorial: add your first website", "bookmark", ()=> startTutorial("addWebsite"), "help guide learn");
   act("Tutorial: organize your desktop", "folder", ()=> startTutorial("organizeDesktop"), "help guide learn folder");
